@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Practice - Learn by Doing</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <div class="top-bar">
+            <span class="app-title">🎨 CSS Practice - Editor Interactivo</span>
+            <div class="language-selector">
+                <select id="languageSelect" onchange="changeLanguage(this.value)">
+                    <option value="es">🇪🇸 Español</option>
+                    <option value="en">🇺🇸 English</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="main-layout">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-header">Explorador de Retos</div>
+                <div class="challenges-list" id="challengesList"></div>
+            </div>
+
+            <!-- Editor -->
+            <div class="editor-container">
+                <div class="editor-tabs">
+                    <div class="tab" id="htmlTab" onclick="switchTab('html')" tabindex="0" aria-label="Ver código HTML - Cmd+1">
+                        index.html
+                        <span class="shortcut-hint">Cmd+1</span>
+                    </div>
+                    <div class="tab active" id="cssTab" onclick="switchTab('css')" tabindex="0" aria-label="Editar CSS - Cmd+2">
+                        styles.css
+                        <span class="shortcut-hint">Cmd+2</span>
+                    </div>
+                </div>
+                <div class="editor-content">
+                    <div class="code-editor" id="htmlEditor" style="display: none;">
+                        <div class="line-numbers" id="htmlLineNumbers"></div>
+                        <div class="editor-wrapper">
+                            <div class="code-mirror" id="htmlMirror"></div>
+                            <textarea class="code-input" id="htmlInput" readonly spellcheck="false"></textarea>
+                        </div>
+                    </div>
+                    <div class="code-editor" id="cssEditor">
+                        <div class="line-numbers" id="lineNumbers"></div>
+                        <div class="editor-wrapper">
+                            <div class="code-mirror" id="codeMirror"></div>
+                            <textarea class="code-input" id="codeInput" placeholder="/* Escribe tu CSS aquí */" spellcheck="false"></textarea>
+                        </div>
+                    </div>
+                    
+                    <!-- Preview -->
+                    <div class="preview-container">
+                        <div class="preview-header">
+                            <span>Vista Previa</span>
+                            <div class="preview-buttons">
+                                <button class="btn" onclick="toggleTheory()" aria-label="Ver teoría">
+                                    📚 Teoría
+                                </button>
+                                <button class="btn" onclick="validateChallenge()" aria-label="Validar código - Ctrl+S">
+                                    Validar <span class="shortcut-hint">(Ctrl+S)</span>
+                                </button>
+                                <button class="btn" onclick="showHint()" aria-label="Mostrar pista - F1">
+                                    💡 Pista <span class="shortcut-hint">(F1)</span>
+                                </button>
+                                <button class="btn" onclick="copySolution()" aria-label="Copiar solución">
+                                    📋 Copiar Solución
+                                </button>
+                            </div>
+                        </div>
+                        <div class="preview-content">
+                            <div style="position: relative; flex: 1;">
+                                <span class="preview-label">Tu Resultado</span>
+                                <div class="preview-box" id="userPreview"></div>
+                            </div>
+                            <div style="position: relative; flex: 1;">
+                                <span class="preview-label">Objetivo</span>
+                                <div class="preview-box" id="targetPreview"></div>
+                            </div>
+                        </div>
+                        <!-- Theory Panel -->
+                        <div class="theory-panel" id="theoryPanel" style="display: none;">
+                            <div class="theory-header">
+                                <span>📚 Teoría</span>
+                                <button class="btn-close" onclick="toggleTheory()">×</button>
+                            </div>
+                            <div class="theory-content" id="theoryContent">
+                                <!-- Contenido de teoría se carga dinámicamente -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Terminal -->
+                <div class="terminal">
+                    <div class="terminal-header">Terminal - Salida</div>
+                    <div class="terminal-content" id="terminal"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="status-bar">
+            <div class="status-left">
+                <span id="currentLevel">Nivel: Principiante</span>
+                <span id="currentChallenge">Reto: Ninguno</span>
+            </div>
+            <div class="status-right">
+                <span id="progress">Progreso: 0/4</span>
+                <span>CSS3</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de éxito -->
+    <div class="success-modal" id="successModal">
+        <div class="success-icon">🎉</div>
+        <h2>¡Excelente!</h2>
+        <p>Has completado el reto correctamente</p>
+        <button class="btn success" onclick="nextChallenge()">Siguiente Reto →</button>
+    </div>
+
+    <script src="translations.js"></script>
+    <script src="challenges.js"></script>
+    <script src="editor.js"></script>
+    <script src="script-new.js"></script>
+</body>
+</html>

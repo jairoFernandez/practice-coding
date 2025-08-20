@@ -331,7 +331,9 @@ function loadChallenge(level, challenge) {
     
     document.querySelectorAll('.challenge-item').forEach(item => {
         item.classList.remove('active');
-        if (item.textContent.includes(challengeName)) {
+        // Usar una comparación más precisa para evitar coincidencias parciales
+        const itemText = item.querySelector('span:last-child').textContent.trim();
+        if (itemText === challengeName) {
             item.classList.add('active');
         }
     });

@@ -1500,8 +1500,8 @@ border-radius: 50% / 20%;</pre>
               es: '6. Grid avanzado',
               en: '6. Advanced Grid'
           },
-          html: '<div class="advanced-grid"><div class="header">Header</div><div class="sidebar">Sidebar</div><div class="main">Main</div><div class="footer">Footer</div></div>',
-          targetCSS: '.advanced-grid { display: grid; grid-template-areas: "header header" "sidebar main" "footer footer"; grid-template-rows: auto 1fr auto; gap: 10px; height: 300px; } .header { grid-area: header; background: #ff6b6b; } .sidebar { grid-area: sidebar; background: #4ecdc4; } .main { grid-area: main; background: #45b7d1; } .footer { grid-area: footer; background: #96ceb4; } .advanced-grid div { padding: 20px; color: white; text-align: center; }',
+          html: '<div class="advanced-grid"><div class="header">Header</div><div class="grid-sidebar">Sidebar</div><div class="main">Main</div><div class="footer">Footer</div></div>',
+          targetCSS: '.advanced-grid { display: grid; grid-template-areas: "header header" "grid-sidebar main" "footer footer"; grid-template-rows: auto 1fr auto; gap: 10px; height: 300px; } .header { grid-area: header; background: #ff6b6b; } .grid-sidebar { grid-area: grid-sidebar; background: #4ecdc4; } .main { grid-area: main; background: #45b7d1; } .footer { grid-area: footer; background: #96ceb4; } .advanced-grid div { padding: 20px; color: white; text-align: center; }',
           instructions: {
               es: 'Crea un layout con grid-template-areas',
               en: 'Create a layout using grid-template-areas'
@@ -1522,14 +1522,14 @@ border-radius: 50% / 20%;</pre>
               <h4>Sintaxis:</h4>
               <pre>grid-template-areas:
   "header header header"
-  "sidebar main main"
+  "grid-sidebar main main"
   "footer footer footer";</pre>
               
               <p>Cada string representa una fila, y cada palabra dentro de la string representa una celda. Las palabras repetidas crean áreas que abarcan múltiples celdas.</p>
               
               <h4>Asignación de áreas:</h4>
               <pre>.header { grid-area: header; }
-.sidebar { grid-area: sidebar; }
+.grid-sidebar { grid-area: grid-sidebar; }
 .main { grid-area: main; }
 .footer { grid-area: footer; }</pre>
               
@@ -1537,7 +1537,7 @@ border-radius: 50% / 20%;</pre>
               <p>Puedes usar un punto (<code>.</code>) para representar celdas vacías:</p>
               <pre>grid-template-areas:
   "header header header"
-  "sidebar main ."
+  "grid-sidebar main ."
   "footer footer footer";</pre>
               
               <h4>Combinación con otras propiedades:</h4>
@@ -1545,7 +1545,7 @@ border-radius: 50% / 20%;</pre>
   display: grid;
   grid-template-areas:
     "header header"
-    "sidebar main"
+    "grid-sidebar main"
     "footer footer";
   grid-template-rows: auto 1fr auto;
   grid-template-columns: 200px 1fr;
@@ -1565,7 +1565,7 @@ border-radius: 50% / 20%;</pre>
   display: grid;
   grid-template-areas:
     "header header"
-    "sidebar main"
+    "grid-sidebar main"
     "footer footer";
   grid-template-rows: auto 1fr auto;
   gap: 10px;
@@ -1573,7 +1573,7 @@ border-radius: 50% / 20%;</pre>
 }
 
 .header { grid-area: header; background: #ff6b6b; }
-.sidebar { grid-area: sidebar; background: #4ecdc4; }
+.grid-sidebar { grid-area: grid-sidebar; background: #4ecdc4; }
 .main { grid-area: main; background: #45b7d1; }
 .footer { grid-area: footer; background: #96ceb4; }
 
@@ -1597,14 +1597,14 @@ border-radius: 50% / 20%;</pre>
               <h4>Syntax:</h4>
               <pre>grid-template-areas:
   "header header header"
-  "sidebar main main"
+  "grid-sidebar main main"
   "footer footer footer";</pre>
               
               <p>Each string represents a row, and each word within the string represents a cell. Repeated words create areas that span multiple cells.</p>
               
               <h4>Area assignment:</h4>
               <pre>.header { grid-area: header; }
-.sidebar { grid-area: sidebar; }
+.grid-sidebar { grid-area: grid-sidebar; }
 .main { grid-area: main; }
 .footer { grid-area: footer; }</pre>
               
@@ -1612,7 +1612,7 @@ border-radius: 50% / 20%;</pre>
               <p>You can use a dot (<code>.</code>) to represent empty cells:</p>
               <pre>grid-template-areas:
   "header header header"
-  "sidebar main ."
+  "grid-sidebar main ."
   "footer footer footer";</pre>
               
               <h4>Combining with other properties:</h4>
@@ -1620,7 +1620,7 @@ border-radius: 50% / 20%;</pre>
   display: grid;
   grid-template-areas:
     "header header"
-    "sidebar main"
+    "grid-sidebar main"
     "footer footer";
   grid-template-rows: auto 1fr auto;
   grid-template-columns: 200px 1fr;
@@ -1640,7 +1640,7 @@ border-radius: 50% / 20%;</pre>
   display: grid;
   grid-template-areas:
     "header header"
-    "sidebar main"
+    "grid-sidebar main"
     "footer footer";
   grid-template-rows: auto 1fr auto;
   gap: 10px;
@@ -1648,7 +1648,7 @@ border-radius: 50% / 20%;</pre>
 }
 
 .header { grid-area: header; background: #ff6b6b; }
-.sidebar { grid-area: sidebar; background: #4ecdc4; }
+.grid-sidebar { grid-area: grid-sidebar; background: #4ecdc4; }
 .main { grid-area: main; background: #45b7d1; }
 .footer { grid-area: footer; background: #96ceb4; }
 
@@ -1826,5 +1826,8 @@ document.documentElement.style.setProperty('--primary-color', '#ff0000');</pre>
           },
           validation: (css) => css.includes(':root') && css.includes('--') && css.includes('var(')
       }
+  ],
+  exercises: [
+   
   ]
 };

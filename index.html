@@ -10,95 +10,232 @@
     <div class="app-container">
         <div class="top-bar">
             <span class="app-title">🎨 CSS Practice - Editor Interactivo</span>
-            <div class="language-selector">
-                <select id="languageSelect" onchange="changeLanguage(this.value)">
-                    <option value="es">🇪🇸 Español</option>
-                    <option value="en">🇺🇸 English</option>
-                </select>
+            <div class="top-controls">
+                <!-- Selector de modo de práctica -->
+                <div class="mode-selector">
+                    <button class="mode-btn active" id="cssMode" onclick="switchPracticeMode('css')">
+                        🎨 CSS Challenges
+                    </button>
+                    <button class="mode-btn" id="typingMode" onclick="switchPracticeMode('typing')">
+                        ⌨️ Práctica de Digitación
+                    </button>
+                </div>
+                <div class="language-selector">
+                    <select id="languageSelect" onchange="changeLanguage(this.value)">
+                        <option value="es">🇪🇸 Español</option>
+                        <option value="en">🇺🇸 English</option>
+                    </select>
+                </div>
             </div>
         </div>
 
         <div class="main-layout">
-            <!-- Sidebar -->
-            <div class="sidebar">
-                <div class="sidebar-header">Explorador de Retos</div>
-                <div class="challenges-list" id="challengesList"></div>
+            <!-- CSS Challenges Mode -->
+            <div class="css-practice-mode" id="cssPracticeMode">
+                <!-- Sidebar -->
+                <div class="sidebar">
+                    <div class="sidebar-header">Explorador de Retos</div>
+                    <div class="challenges-list" id="challengesList"></div>
+                </div>
+
+                <!-- Editor -->
+                <div class="editor-container">
+                    <div class="editor-tabs">
+                        <div class="tab" id="htmlTab" onclick="switchTab('html')" tabindex="0" aria-label="Ver código HTML - Cmd+1">
+                            index.html
+                            <span class="shortcut-hint">Cmd+1</span>
+                        </div>
+                        <div class="tab active" id="cssTab" onclick="switchTab('css')" tabindex="0" aria-label="Editar CSS - Cmd+2">
+                            styles.css
+                            <span class="shortcut-hint">Cmd+2</span>
+                        </div>
+                    </div>
+                    <div class="editor-content">
+                        <div class="code-editor" id="htmlEditor" style="display: none;">
+                            <div class="line-numbers" id="htmlLineNumbers"></div>
+                            <div class="editor-wrapper">
+                                <div class="code-mirror" id="htmlMirror"></div>
+                                <textarea class="code-input" id="htmlInput" readonly spellcheck="false"></textarea>
+                            </div>
+                        </div>
+                        <div class="code-editor" id="cssEditor">
+                            <div class="line-numbers" id="lineNumbers"></div>
+                            <div class="editor-wrapper">
+                                <div class="code-mirror" id="codeMirror"></div>
+                                <textarea class="code-input" id="codeInput" placeholder="/* Escribe tu CSS aquí */" spellcheck="false"></textarea>
+                            </div>
+                        </div>
+                        
+                        <!-- Preview -->
+                        <div class="preview-container">
+                            <div class="preview-header">
+                                <span>Vista Previa</span>
+                                <div class="preview-buttons">
+                                    <button class="btn" onclick="toggleTheory()" aria-label="Ver teoría">
+                                        📚 Teoría
+                                    </button>
+                                    <button class="btn" onclick="validateChallenge()" aria-label="Validar código - Ctrl+S">
+                                        Validar <span class="shortcut-hint">(Ctrl+S)</span>
+                                    </button>
+                                    <button class="btn" onclick="showHint()" aria-label="Mostrar pista - F1">
+                                        💡 Pista <span class="shortcut-hint">(F1)</span>
+                                    </button>
+                                    <button class="btn" onclick="copySolution()" aria-label="Copiar solución">
+                                        📋 Copiar Solución
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="preview-content">
+                                <div style="position: relative; flex: 1;">
+                                    <span class="preview-label">Tu Resultado</span>
+                                    <div class="preview-box" id="userPreview"></div>
+                                </div>
+                                <div style="position: relative; flex: 1;">
+                                    <span class="preview-label">Objetivo</span>
+                                    <div class="preview-box" id="targetPreview"></div>
+                                </div>
+                            </div>
+                            <!-- Theory Panel -->
+                            <div class="theory-panel" id="theoryPanel" style="display: none;">
+                                <div class="theory-header">
+                                    <span>📚 Teoría</span>
+                                    <button class="btn-close" onclick="toggleTheory()">×</button>
+                                </div>
+                                <div class="theory-content" id="theoryContent">
+                                    <!-- Contenido de teoría se carga dinámicamente -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Terminal -->
+                    <div class="terminal">
+                        <div class="terminal-header">Terminal - Salida</div>
+                        <div class="terminal-content" id="terminal"></div>
+                    </div>
+                </div>
             </div>
 
-            <!-- Editor -->
-            <div class="editor-container">
-                <div class="editor-tabs">
-                    <div class="tab" id="htmlTab" onclick="switchTab('html')" tabindex="0" aria-label="Ver código HTML - Cmd+1">
-                        index.html
-                        <span class="shortcut-hint">Cmd+1</span>
-                    </div>
-                    <div class="tab active" id="cssTab" onclick="switchTab('css')" tabindex="0" aria-label="Editar CSS - Cmd+2">
-                        styles.css
-                        <span class="shortcut-hint">Cmd+2</span>
-                    </div>
-                </div>
-                <div class="editor-content">
-                    <div class="code-editor" id="htmlEditor" style="display: none;">
-                        <div class="line-numbers" id="htmlLineNumbers"></div>
-                        <div class="editor-wrapper">
-                            <div class="code-mirror" id="htmlMirror"></div>
-                            <textarea class="code-input" id="htmlInput" readonly spellcheck="false"></textarea>
+            <!-- Typing Practice Mode -->
+            <div class="typing-practice-mode" id="typingPracticeMode" style="display: none;">
+                <!-- Courses Section -->
+                <div class="courses-section active" id="coursesSection">
+                    <div class="course-header">
+                        <h2 class="course-title">Cursos Disponibles</h2>
+                        <div class="course-actions">
+                            <button class="btn btn-secondary" onclick="importCourse()">📥 Importar Curso</button>
+                            <button class="btn btn-secondary" onclick="showCourseEditor()">➕ Crear Curso</button>
+                            <input type="file" id="courseFileInput" class="file-input" accept=".json" onchange="handleFileImport(event)">
                         </div>
                     </div>
-                    <div class="code-editor" id="cssEditor">
-                        <div class="line-numbers" id="lineNumbers"></div>
-                        <div class="editor-wrapper">
-                            <div class="code-mirror" id="codeMirror"></div>
-                            <textarea class="code-input" id="codeInput" placeholder="/* Escribe tu CSS aquí */" spellcheck="false"></textarea>
-                        </div>
+
+                    <div class="courses-grid" id="coursesGrid">
+                        <!-- Los cursos se cargarán aquí dinámicamente -->
                     </div>
-                    
-                    <!-- Preview -->
-                    <div class="preview-container">
-                        <div class="preview-header">
-                            <span>Vista Previa</span>
-                            <div class="preview-buttons">
-                                <button class="btn" onclick="toggleTheory()" aria-label="Ver teoría">
-                                    📚 Teoría
-                                </button>
-                                <button class="btn" onclick="validateChallenge()" aria-label="Validar código - Ctrl+S">
-                                    Validar <span class="shortcut-hint">(Ctrl+S)</span>
-                                </button>
-                                <button class="btn" onclick="showHint()" aria-label="Mostrar pista - F1">
-                                    💡 Pista <span class="shortcut-hint">(F1)</span>
-                                </button>
-                                <button class="btn" onclick="copySolution()" aria-label="Copiar solución">
-                                    📋 Copiar Solución
-                                </button>
-                            </div>
-                        </div>
-                        <div class="preview-content">
-                            <div style="position: relative; flex: 1;">
-                                <span class="preview-label">Tu Resultado</span>
-                                <div class="preview-box" id="userPreview"></div>
-                            </div>
-                            <div style="position: relative; flex: 1;">
-                                <span class="preview-label">Objetivo</span>
-                                <div class="preview-box" id="targetPreview"></div>
-                            </div>
-                        </div>
-                        <!-- Theory Panel -->
-                        <div class="theory-panel" id="theoryPanel" style="display: none;">
-                            <div class="theory-header">
-                                <span>📚 Teoría</span>
-                                <button class="btn-close" onclick="toggleTheory()">×</button>
-                            </div>
-                            <div class="theory-content" id="theoryContent">
-                                <!-- Contenido de teoría se carga dinámicamente -->
-                            </div>
-                        </div>
+
+                    <div class="topics-container" id="topicsContainer" style="display: none;">
+                        <h3>📖 Tópicos del Curso</h3>
+                        <div id="topicsList"></div>
                     </div>
                 </div>
 
-                <!-- Terminal -->
-                <div class="terminal">
-                    <div class="terminal-header">Terminal - Salida</div>
-                    <div class="terminal-content" id="terminal"></div>
+                <!-- Course Editor -->
+                <div class="course-editor" id="courseEditor" style="display: none;">
+                    <h2>🛠️ Crear Nuevo Curso</h2>
+                    
+                    <div class="editor-section">
+                        <h3>Información del Curso</h3>
+                        <div class="input-group">
+                            <label>Nombre del Curso</label>
+                            <input type="text" id="courseName" placeholder="Ej: Fundamentos de JavaScript">
+                        </div>
+                        <div class="input-group">
+                            <label>Descripción</label>
+                            <textarea id="courseDescription" placeholder="Descripción breve del curso..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="editor-section">
+                        <h3>Plantilla JSON</h3>
+                        <p style="margin-bottom: 10px; color: #666;">Usa esta plantilla para crear tu curso:</p>
+                        <div class="json-template">
+                            <div class="template-header">
+                                <span>course-template.json</span>
+                                <button class="copy-btn" onclick="copyTemplate()">📋 Copiar</button>
+                            </div>
+                            <pre id="jsonTemplate"></pre>
+                        </div>
+                    </div>
+
+                    <div class="json-import">
+                        <p>📤 Arrastra tu archivo JSON aquí o</p>
+                        <label for="jsonFileInput" class="file-label">Seleccionar Archivo</label>
+                        <input type="file" id="jsonFileInput" class="file-input" accept=".json" onchange="handleCourseCreation(event)">
+                    </div>
+
+                    <div class="controls">
+                        <button class="btn btn-primary" onclick="saveCourse()">💾 Guardar Curso</button>
+                        <button class="btn btn-secondary" onclick="downloadTemplate()">📥 Descargar Plantilla</button>
+                        <button class="btn btn-danger" onclick="hideCourseEditor()">❌ Cancelar</button>
+                    </div>
+                </div>
+
+                <!-- Practice Section -->
+                <div class="practice-section" id="practiceSection" style="display: none;">
+                    <div class="breadcrumb" id="breadcrumb">
+                        <span class="breadcrumb-item" onclick="showCoursesSection()">Cursos</span>
+                        <span class="breadcrumb-separator">›</span>
+                        <span class="breadcrumb-item" id="breadcrumbCourse">-</span>
+                        <span class="breadcrumb-separator">›</span>
+                        <span class="breadcrumb-item" id="breadcrumbTopic">-</span>
+                    </div>
+
+                    <div class="practice-card">
+                        <div class="exercise-selector" id="exerciseSelector"></div>
+                        
+                        <h2 class="exercise-title" id="exerciseTitle">Selecciona un ejercicio</h2>
+                        <p class="exercise-description" id="exerciseDescription">
+                            Elige un curso para comenzar a practicar
+                        </p>
+
+                        <div class="stats">
+                            <div class="stat-item">
+                                <div class="stat-label">Precisión</div>
+                                <div class="stat-value" id="accuracy">0%</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">Progreso</div>
+                                <div class="stat-value" id="progress">0%</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">Tiempo</div>
+                                <div class="stat-value" id="timer">0:00</div>
+                            </div>
+                        </div>
+
+                        <div class="code-container">
+                            <div class="code-overlay" id="codeOverlay"></div>
+                            <textarea class="code-input-typing" id="codeInputTyping" 
+                                placeholder=""
+                                spellcheck="false"></textarea>
+                            <div class="instructions">Comienza a escribir el código mostrado arriba ↑</div>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn btn-primary" onclick="checkTypingCode()">✓ Verificar</button>
+                            <button class="btn btn-secondary" onclick="showTypingHint()">💡 Pista</button>
+                            <button class="btn btn-danger" onclick="resetTypingExercise()">↻ Reiniciar</button>
+                        </div>
+
+                        <div class="success-message" id="typingSuccessMessage">
+                            ¡Excelente! Has completado el ejercicio correctamente 🎉
+                        </div>
+
+                        <div class="hint-section" id="typingHintSection">
+                            <strong>💡 Pista:</strong>
+                            <p id="typingHintText"></p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -110,7 +247,7 @@
             </div>
             <div class="status-right">
                 <span id="progress">Progreso: 0/4</span>
-                <span>CSS3</span>
+                <span id="currentMode">CSS3</span>
             </div>
         </div>
     </div>
@@ -126,6 +263,7 @@
     <script src="translations.js"></script>
     <script src="challenges.js"></script>
     <script src="editor.js"></script>
+    <script src="typing-courses.js"></script>
     <script src="script-new.js"></script>
 </body>
 </html>

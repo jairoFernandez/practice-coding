@@ -8,6 +8,7 @@ let targetStyleElement = null;
 let currentTab = 'css';
 let cssEditor = null;
 let htmlEditor = null;
+let currentPracticeMode = 'css'; // 'css' o 'typing'
 
 // Función para obtener texto traducido
 function t(key) {
@@ -510,3 +511,445 @@ if (document.readyState === 'loading') {
 } else {
     init();
 }
+
+// Función para cambiar entre modos de práctica
+function switchPracticeMode(mode) {
+    currentPracticeMode = mode;
+    
+    // Actualizar botones del selector de modo
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    if (mode === 'css') {
+        document.getElementById('cssMode').classList.add('active');
+        document.getElementById('cssPracticeMode').style.display = 'flex';
+        document.getElementById('typingPracticeMode').style.display = 'none';
+        document.getElementById('currentMode').textContent = 'CSS3';
+        
+        // Reinicializar el modo CSS si es necesario
+        if (typeof loadChallenges === 'function') {
+            loadChallenges();
+        }
+    } else if (mode === 'typing') {
+        document.getElementById('typingMode').classList.add('active');
+        document.getElementById('cssPracticeMode').style.display = 'none';
+        document.getElementById('typingPracticeMode').style.display = 'block';
+        document.getElementById('currentMode').textContent = 'Digitación';
+        
+        // Inicializar el modo de digitación
+        initTypingMode();
+    }
+}
+
+// Funciones para el modo de práctica de digitación
+function initTypingMode() {
+    typingCourses.init();
+    renderCourses();
+    updateJsonTemplate();
+}
+
+function renderCourses() {
+    const grid = document.getElementById('coursesGrid');
+    if (!grid) return;
+    
+    grid.innerHTML = '';
+    
+    typingCourses.appState.courses.forEach(course => {
+        const progress = typingCourses.calculateCourseProgress(course);
+        const card = document.createElement('div');
+        card.className = 'course-card';
+        card.innerHTML = `
+            <h3>${course.name}</h3>
+            <p>${course.description}</p>
+            <div class="course-stats">
+                <span>📚 ${course.topics.length} tópicos</span>
+                <span>✏️ ${getTotalExercises(course)} ejercicios</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: ${progress}%"></div>
+            </div>
+        `;
+        card.onclick = () => selectCourse(course);
+        grid.appendChild(card);
+    });
+}
+
+function getTotalExercises(course) {
+    return typingCourses.getTotalExercises(course);
+}
+
+function selectCourse(course) {
+    typingCourses.appState.currentCourse = course;
+    document.getElementById('topicsContainer').style.display = 'block';
+    renderTopics(course);
+}
+
+function renderTopics(course) {
+    const topicsList = document.getElementById('topicsList');
+    if (!topicsList) return;
+    
+    topicsList.innerHTML = '';
+    
+    course.topics.forEach(topic => {
+        const completed = typingCourses.isTopicCompleted(course.id, topic.id);
+        const progress = typingCourses.getTopicProgress(course.id, topic.id);
+        const topicDiv = document.createElement('div');
+        topicDiv.className = `topic-item ${completed ? 'completed' : ''}`;
+        topicDiv.innerHTML = `
+            <div class="topic-info">
+                <div class="topic-name">${topic.name}</div>
+                <div class="topic-exercises">${topic.exercises.length} ejercicios - ${topic.description}</div>
+            </div>
+            <div class="topic-status">
+                ${completed ? '<span style="color: #4CAF50;">✓ Completado</span>' : `<span>${progress}/${topic.exercises.length} completados</span>`}
+            </div>
+        `;
+        topicDiv.onclick = () => startTopic(course, topic);
+        topicsList.appendChild(topicDiv);
+    });
+}
+
+function startTopic(course, topic) {
+    typingCourses.appState.currentCourse = course;
+    typingCourses.appState.currentTopic = topic;
+    typingCourses.appState.currentExerciseIndex = 0;
+    
+    showPracticeSection();
+    updateBreadcrumb();
+    renderExerciseSelector();
+    loadTypingExercise();
+}
+
+function showPracticeSection() {
+    document.getElementById('coursesSection').style.display = 'none';
+    document.getElementById('courseEditor').style.display = 'none';
+    document.getElementById('practiceSection').style.display = 'block';
+}
+
+function showCoursesSection() {
+    document.getElementById('coursesSection').style.display = 'block';
+    document.getElementById('courseEditor').style.display = 'none';
+    document.getElementById('practiceSection').style.display = 'none';
+    document.getElementById('topicsContainer').style.display = 'none';
+}
+
+function showCourseEditor() {
+    document.getElementById('coursesSection').style.display = 'none';
+    document.getElementById('courseEditor').style.display = 'block';
+    document.getElementById('practiceSection').style.display = 'none';
+}
+
+function hideCourseEditor() {
+    showCoursesSection();
+}
+
+function updateBreadcrumb() {
+    const breadcrumbCourse = document.getElementById('breadcrumbCourse');
+    const breadcrumbTopic = document.getElementById('breadcrumbTopic');
+    
+    if (breadcrumbCourse && typingCourses.appState.currentCourse) {
+        breadcrumbCourse.textContent = typingCourses.appState.currentCourse.name;
+    }
+    if (breadcrumbTopic && typingCourses.appState.currentTopic) {
+        breadcrumbTopic.textContent = typingCourses.appState.currentTopic.name;
+    }
+}
+
+function renderExerciseSelector() {
+    const selector = document.getElementById('exerciseSelector');
+    if (!selector || !typingCourses.appState.currentTopic) return;
+    
+    selector.innerHTML = '';
+    
+    typingCourses.appState.currentTopic.exercises.forEach((exercise, index) => {
+        const btn = document.createElement('button');
+        const exerciseId = `${typingCourses.appState.currentCourse.id}-${typingCourses.appState.currentTopic.id}-${index}`;
+        const isCompleted = typingCourses.appState.completedExercises.has(exerciseId);
+        
+        btn.className = `exercise-btn ${index === typingCourses.appState.currentExerciseIndex ? 'active' : ''} ${isCompleted ? 'completed' : ''}`;
+        btn.textContent = exercise.name;
+        btn.onclick = () => selectExercise(index);
+        selector.appendChild(btn);
+    });
+}
+
+function selectExercise(index) {
+    typingCourses.appState.currentExerciseIndex = index;
+    renderExerciseSelector();
+    loadTypingExercise();
+}
+
+function loadTypingExercise() {
+    if (!typingCourses.appState.currentTopic) return;
+    
+    const exercise = typingCourses.appState.currentTopic.exercises[typingCourses.appState.currentExerciseIndex];
+    
+    document.getElementById('exerciseTitle').textContent = exercise.name;
+    document.getElementById('exerciseDescription').textContent = exercise.description;
+    
+    // Aplicar syntax highlighting inicial
+    const highlightedCode = typingCourses.applySyntaxHighlighting(exercise.code, exercise.category || 'algorithms');
+    document.getElementById('codeOverlay').innerHTML = highlightedCode;
+    
+    // Ajustar altura del textarea según el contenido
+    const codeInput = document.getElementById('codeInputTyping');
+    codeInput.value = '';
+    
+    // Calcular líneas necesarias
+    const lines = exercise.code.split('\n').length;
+    const minHeight = Math.max(200, lines * 24 + 50);
+    codeInput.style.minHeight = minHeight + 'px';
+    codeInput.style.height = minHeight + 'px';
+    
+    document.getElementById('typingHintText').textContent = exercise.hint;
+    
+    resetTypingStats();
+    hideTypingMessages();
+}
+
+function resetTypingStats() {
+    document.getElementById('accuracy').textContent = '0%';
+    document.getElementById('progress').textContent = '0%';
+    stopTypingTimer();
+    document.getElementById('timer').textContent = '0:00';
+}
+
+function hideTypingMessages() {
+    document.getElementById('typingSuccessMessage').style.display = 'none';
+    document.getElementById('typingHintSection').classList.remove('show');
+}
+
+function startTypingTimer() {
+    if (!typingCourses.appState.startTime) {
+        typingCourses.appState.startTime = Date.now();
+        typingCourses.appState.timerInterval = setInterval(updateTypingTimer, 1000);
+    }
+}
+
+function stopTypingTimer() {
+    if (typingCourses.appState.timerInterval) {
+        clearInterval(typingCourses.appState.timerInterval);
+        typingCourses.appState.timerInterval = null;
+        typingCourses.appState.startTime = null;
+    }
+}
+
+function updateTypingTimer() {
+    if (typingCourses.appState.startTime) {
+        const elapsed = Math.floor((Date.now() - typingCourses.appState.startTime) / 1000);
+        const minutes = Math.floor(elapsed / 60);
+        const seconds = elapsed % 60;
+        document.getElementById('timer').textContent = 
+            `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    }
+}
+
+function updateTypingStats() {
+    if (!typingCourses.appState.currentTopic) return;
+    
+    const input = document.getElementById('codeInputTyping').value;
+    const target = typingCourses.appState.currentTopic.exercises[typingCourses.appState.currentExerciseIndex].code;
+    
+    const progress = Math.round((input.length / target.length) * 100);
+    document.getElementById('progress').textContent = `${Math.min(progress, 100)}%`;
+    
+    let correct = 0;
+    for (let i = 0; i < Math.min(input.length, target.length); i++) {
+        if (input[i] === target[i]) correct++;
+    }
+    
+    const accuracy = input.length > 0 
+        ? Math.round((correct / input.length) * 100) 
+        : 0;
+    document.getElementById('accuracy').textContent = `${accuracy}%`;
+}
+
+function checkTypingCode() {
+    if (!typingCourses.appState.currentTopic) return;
+    
+    const input = document.getElementById('codeInputTyping').value;
+    const exercise = typingCourses.appState.currentTopic.exercises[typingCourses.appState.currentExerciseIndex];
+    const target = exercise.code;
+    
+    if (input === target) {
+        // Marcar como completado
+        typingCourses.markExerciseCompleted(
+            typingCourses.appState.currentCourse.id,
+            typingCourses.appState.currentTopic.id,
+            typingCourses.appState.currentExerciseIndex
+        );
+        
+        document.getElementById('typingSuccessMessage').style.display = 'block';
+        stopTypingTimer();
+        
+        // Actualizar selector de ejercicios
+        renderExerciseSelector();
+        
+        // Avanzar al siguiente ejercicio después de 2 segundos
+        setTimeout(() => {
+            if (typingCourses.appState.currentExerciseIndex < typingCourses.appState.currentTopic.exercises.length - 1) {
+                selectExercise(typingCourses.appState.currentExerciseIndex + 1);
+            } else {
+                alert('¡Has completado todos los ejercicios de este tópico! 🎉');
+                selectCourse(typingCourses.appState.currentCourse);
+                showCoursesSection();
+            }
+        }, 2000);
+    } else {
+        // Mostrar diferencia específica
+        const inputLines = input.split('\n');
+        const targetLines = target.split('\n');
+        
+        for (let i = 0; i < Math.max(inputLines.length, targetLines.length); i++) {
+            if (inputLines[i] !== targetLines[i]) {
+                const targetLine = targetLines[i] || '(línea faltante)';
+                const inputLine = inputLines[i] || '(línea faltante)';
+                
+                if (targetLine.trim() === '' && inputLine.trim() === '') {
+                    alert(`Línea ${i + 1}: Esta línea necesita ${targetLine.length} espacios de indentación.`);
+                } else {
+                    alert(`Error en línea ${i + 1}. Revisa cuidadosamente esta línea.`);
+                }
+                return;
+            }
+        }
+        
+        alert('El código no coincide exactamente. Revisa espacios y caracteres especiales.');
+    }
+}
+
+function showTypingHint() {
+    document.getElementById('typingHintSection').classList.add('show');
+}
+
+function resetTypingExercise() {
+    document.getElementById('codeInputTyping').value = '';
+    resetTypingStats();
+    hideTypingMessages();
+}
+
+// Funciones del editor de cursos
+function updateJsonTemplate() {
+    const templateElement = document.getElementById('jsonTemplate');
+    if (templateElement) {
+        templateElement.textContent = JSON.stringify(typingCourses.courseTemplate, null, 2);
+    }
+}
+
+function copyTemplate() {
+    const template = JSON.stringify(typingCourses.courseTemplate, null, 2);
+    navigator.clipboard.writeText(template).then(() => {
+        alert('Plantilla copiada al portapapeles! 📋');
+    });
+}
+
+function downloadTemplate() {
+    typingCourses.downloadTemplate();
+}
+
+function importCourse() {
+    document.getElementById('courseFileInput').click();
+}
+
+function handleFileImport(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        if (typingCourses.importCourse(e.target.result)) {
+            renderCourses();
+            alert('¡Curso importado exitosamente! 🎉');
+        } else {
+            alert('Error al importar el curso. Verifica el formato del archivo.');
+        }
+    };
+    reader.readAsText(file);
+}
+
+function handleCourseCreation(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            const course = JSON.parse(e.target.result);
+            document.getElementById('courseName').value = course.name || '';
+            document.getElementById('courseDescription').value = course.description || '';
+            alert('Curso cargado en el editor. Revisa y guarda los cambios.');
+        } catch (error) {
+            alert('Error al cargar el archivo: ' + error.message);
+        }
+    };
+    reader.readAsText(file);
+}
+
+function saveCourse() {
+    const name = document.getElementById('courseName').value;
+    const description = document.getElementById('courseDescription').value;
+    
+    if (!name || !description) {
+        alert('Por favor completa todos los campos');
+        return;
+    }
+    
+    alert('Para guardar un curso completo, usa la función de importar con un archivo JSON completo');
+}
+
+// Event listeners para el modo de digitación
+document.addEventListener('DOMContentLoaded', function() {
+    // Event listener para el input de digitación
+    const codeInputTyping = document.getElementById('codeInputTyping');
+    if (codeInputTyping) {
+        codeInputTyping.addEventListener('input', (e) => {
+            startTypingTimer();
+            updateTypingStats();
+            
+            if (!typingCourses.appState.currentTopic) return;
+            
+            const input = e.target.value;
+            const exercise = typingCourses.appState.currentTopic.exercises[typingCourses.appState.currentExerciseIndex];
+            const target = exercise.code;
+            
+            // Comparación directa carácter por carácter
+            let errorIndex = -1;
+            
+            for (let i = 0; i < input.length; i++) {
+                if (i >= target.length || input[i] !== target[i]) {
+                    errorIndex = i;
+                    break;
+                }
+            }
+            
+            // Aplicar highlighting con información de estado
+            const highlightedCode = typingCourses.applySyntaxHighlighting(
+                target, 
+                exercise.category || 'algorithms',
+                input.length,
+                errorIndex
+            );
+            
+            document.getElementById('codeOverlay').innerHTML = highlightedCode;
+        });
+
+        // Manejar la tecla Tab
+        codeInputTyping.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                
+                const textarea = e.target;
+                const start = textarea.selectionStart;
+                const end = textarea.selectionEnd;
+                
+                const spaces = '    ';
+                textarea.value = textarea.value.substring(0, start) + spaces + textarea.value.substring(end);
+                
+                textarea.selectionStart = textarea.selectionEnd = start + spaces.length;
+                
+                textarea.dispatchEvent(new Event('input'));
+            }
+        });
+    }
+});

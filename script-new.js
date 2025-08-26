@@ -430,7 +430,7 @@ function showCoursesMenu() {
                                 <span>${completionPercentage}%</span>
                             </div>
                             <div class="progress-text">
-                                ${progress.completedSteps.length}/${course.totalSteps} completado
+                                ${progress.completedSteps.length}/${course.steps.length} completado
                             </div>
                         </div>
                     </div>

@@ -1,5 +1,8 @@
 // Variables globales
 let currentChallenge = null;
+let currentCourse = null;
+let currentStep = null;
+let currentStepIndex = 0;
 let currentLanguage = localStorage.getItem('cssLanguage') || 'es';
 let userStyleElement = null;
 let userProgress = JSON.parse(localStorage.getItem('cssProgress')) || {};
@@ -22,6 +25,12 @@ function changeLanguage(lang) {
     updateUI();
     if (currentChallenge) {
         loadChallenge(currentChallenge.level, currentChallenge);
+    } else if (currentCourse && currentStep) {
+        // Si estamos en un curso, actualizar el step actual
+        updateStepUI();
+    } else if (currentCourse && !currentStep) {
+        // Si estamos en el menú de cursos, actualizar el menú
+        showCoursesMenu();
     }
 }
 
@@ -106,7 +115,7 @@ function switchTab(tab) {
 }
 
 function validateChallenge() {
-    if (!currentChallenge) {
+    if (!currentChallenge && !currentStep) {
         addTerminalMessage(`❌ ${t('noChallenge')}`, 'error');
         return;
     }
@@ -115,48 +124,229 @@ function validateChallenge() {
     // Normalizar CSS removiendo espacios en blanco extra y saltos de línea
     const normalizedCSS = css.replace(/\s+/g, ' ').trim();
     
-    if (currentChallenge.validation(normalizedCSS)) {
-        addTerminalMessage(t('correct'), 'success');
-        
-        if (!completedChallenges.includes(currentChallenge.id)) {
-            completedChallenges.push(currentChallenge.id);
-            
-            // Marcar como completado en userProgress también
-            const challengeName = typeof currentChallenge.name === 'object' ? currentChallenge.name[currentLanguage] : currentChallenge.name;
-            const challengeKey = `${currentChallenge.level}_${challengeName}`;
-            if (userProgress[challengeKey]) {
-                userProgress[challengeKey].completed = true;
+    if (currentChallenge) {
+        const isValid = currentChallenge.validation(css);
+        if (isValid) {
+            addTerminalMessage(`✅ ${t('challengeCompleted')}`, 'success');
+            if (!completedChallenges.includes(currentChallenge.id)) {
+                completedChallenges.push(currentChallenge.id);
+                localStorage.setItem('completedChallenges', JSON.stringify(completedChallenges));
+                updateProgress();
             }
-            
-            // Guardar ambos sistemas de progreso
-            localStorage.setItem('cssCompletedChallenges', JSON.stringify(completedChallenges));
-            localStorage.setItem('cssProgress', JSON.stringify(userProgress));
-            
-            updateProgress();
-            renderChallengesList();
+        } else {
+            addTerminalMessage(`❌ ${t('challengeIncomplete')}`, 'error');
         }
+    } else if (currentStep) {
+        // Guardar código antes de validar
+        saveCourseProgress();
         
-        document.getElementById('successModal').classList.add('show');
-        setTimeout(() => {
-            document.getElementById('successModal').classList.remove('show');
-        }, 3000);
-    } else {
-        addTerminalMessage(t('incorrect'), 'error');
-        addTerminalMessage(t('useHint'), 'hint');
+        const isValid = currentStep.validation(css);
+        if (isValid) {
+            markStepAsCompleted(currentCourse.id, currentStep.id, currentStepIndex);
+        } else {
+            addTerminalMessage(`❌ El step aún no está completo. Revisa las instrucciones.`, 'error');
+        }
     }
 }
 
 function showHint() {
-    if (!currentChallenge) {
+    if (!currentChallenge && !currentStep) {
         addTerminalMessage(t('noChallenge'), 'error');
         return;
     }
     
-    const hint = typeof currentChallenge.hint === 'object' ? 
-        currentChallenge.hint[currentLanguage] : 
-        currentChallenge.hint;
+    const challenge = currentStep || currentChallenge;
+    const hint = typeof challenge.hint === 'object' ? 
+        challenge.hint[currentLanguage] : 
+        challenge.hint;
     
     addTerminalMessage(`💡 ${hint}`, 'hint');
+}
+
+// Funciones para manejo de cursos
+function loadCourse(courseId) {
+    const course = courses[courseId];
+    if (!course) {
+        addTerminalMessage(`❌ Curso no encontrado: ${courseId}`, 'error');
+        return;
+    }
+    
+    currentCourse = course;
+    currentStepIndex = 0;
+    loadStep(0);
+    renderCourseNavigation();
+}
+
+function loadStep(stepIndex) {
+    if (!currentCourse || stepIndex < 0 || stepIndex >= currentCourse.steps.length) {
+        return;
+    }
+    
+    currentStepIndex = stepIndex;
+    currentStep = currentCourse.steps[stepIndex];
+    currentChallenge = null; // Limpiar challenge individual
+    
+    // Actualizar UI con el step actual
+    updateStepUI();
+    
+    // Cargar HTML y CSS del step
+    const htmlContent = currentStep.html || '<div>No HTML provided</div>';
+    const targetCSS = currentStep.targetCSS || '';
+    
+    // Actualizar preview con HTML del step usando setupPreviews
+    setupPreviews({
+        html: htmlContent,
+        targetCSS: targetCSS
+    });
+    
+    // Actualizar editor HTML con contenido del step
+    if (htmlEditor) {
+        htmlEditor.setContent(htmlContent);
+    }
+    
+    // Cargar progreso guardado del step después de un pequeño delay
+    // para asegurar que el editor esté completamente inicializado
+    setTimeout(() => {
+        loadCourseProgress();
+    }, 100);
+}
+
+function nextStep() {
+    if (currentCourse && currentStepIndex < currentCourse.steps.length - 1) {
+        loadStep(currentStepIndex + 1);
+    }
+}
+
+function previousStep() {
+    if (currentCourse && currentStepIndex > 0) {
+        loadStep(currentStepIndex - 1);
+    }
+}
+
+function markStepAsCompleted(courseId, stepId, stepIndex) {
+    let courseProgress = JSON.parse(localStorage.getItem('courseProgress')) || {};
+    
+    if (!courseProgress[courseId]) {
+        courseProgress[courseId] = {
+            completedSteps: [],
+            currentStep: 0,
+            lastAccessed: Date.now(),
+            stepCodes: {}
+        };
+    }
+    
+    // Asegurar que stepCodes existe
+    if (!courseProgress[courseId].stepCodes) {
+        courseProgress[courseId].stepCodes = {};
+    }
+    
+    if (!courseProgress[courseId].completedSteps.includes(stepId)) {
+        courseProgress[courseId].completedSteps.push(stepId);
+        addTerminalMessage(`✅ Step ${stepIndex + 1} completado!`, 'success');
+        
+        // Actualizar progreso visual
+        renderCourseNavigation();
+        
+        // Avanzar automáticamente al siguiente step si existe
+        if (currentCourse && stepIndex < currentCourse.steps.length - 1) {
+            setTimeout(() => {
+                loadStep(stepIndex + 1);
+            }, 1500);
+        } else {
+            addTerminalMessage(`🎉 ¡Curso completado! Has terminado todos los steps.`, 'success');
+        }
+    }
+    
+    localStorage.setItem('courseProgress', JSON.stringify(courseProgress));
+}
+
+function showStepCompletionModal() {
+    const isLastStep = currentStepIndex === currentCourse.steps.length - 1;
+    
+    if (isLastStep) {
+        // Completó todo el curso
+        addTerminalMessage(`🎉 ¡Felicitaciones! Has completado el curso "${currentCourse.name[currentLanguage]}"`, 'success');
+        setTimeout(() => {
+            if (confirm('¿Quieres volver a la lista de cursos?')) {
+                showCoursesMenu();
+            }
+        }, 2000);
+    } else {
+        // Completó un step, mostrar opción de continuar
+        addTerminalMessage(`✅ Step completado! ${currentStepIndex + 1}/${currentCourse.steps.length}`, 'success');
+        setTimeout(() => {
+            if (confirm('¿Continuar al siguiente step?')) {
+                nextStep();
+            }
+        }, 1500);
+    }
+}
+
+function updateStepUI() {
+    if (!currentStep || !currentCourse) return;
+    
+    // Actualizar título
+    const appTitle = document.querySelector('.app-title');
+    if (appTitle) {
+        appTitle.textContent = `${currentCourse.name[currentLanguage]} - Step ${currentStepIndex + 1}`;
+    }
+    
+    // Regenerar la navegación del curso para actualizar idioma
+    renderCourseNavigation();
+    
+    // Actualizar instrucciones
+    const instructions = typeof currentStep.instructions === 'object' ? 
+        currentStep.instructions[currentLanguage] : currentStep.instructions;
+    
+    addTerminalMessage(`📋 ${instructions}`, 'info');
+    
+    // Mostrar progreso
+    const progress = Math.round(((currentStepIndex + 1) / currentCourse.steps.length) * 100);
+    addTerminalMessage(`📊 Progreso: ${currentStepIndex + 1}/${currentCourse.steps.length} (${progress}%)`, 'info');
+}
+
+function renderCourseNavigation() {
+    const sidebar = document.querySelector('.sidebar');
+    if (!sidebar || !currentCourse) return;
+    
+    // Crear navegación de curso
+    const courseNav = document.createElement('div');
+    courseNav.className = 'course-navigation';
+    courseNav.innerHTML = `
+        <div class="course-header">
+            <button onclick="showCoursesMenu()" class="btn-back">← Cursos</button>
+            <h3>${currentCourse.name[currentLanguage]}</h3>
+            <div class="course-progress">
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: ${((currentStepIndex + 1) / currentCourse.steps.length) * 100}%"></div>
+                </div>
+                <span>${currentStepIndex + 1}/${currentCourse.steps.length}</span>
+            </div>
+        </div>
+        <div class="step-navigation">
+            <button onclick="previousStep()" ${currentStepIndex === 0 ? 'disabled' : ''} class="btn-nav">← Anterior</button>
+            <button onclick="nextStep()" ${currentStepIndex === currentCourse.steps.length - 1 ? 'disabled' : ''} class="btn-nav">Siguiente →</button>
+        </div>
+        <div class="steps-list">
+            ${currentCourse.steps.map((step, index) => {
+                const courseProgress = JSON.parse(localStorage.getItem('courseProgress')) || {};
+                const progress = courseProgress[currentCourse.id] || { completedSteps: [] };
+                const isCompleted = progress.completedSteps.includes(step.id);
+                
+                return `
+                <div class="step-item ${index === currentStepIndex ? 'active' : ''} ${isCompleted ? 'completed' : ''}" 
+                     onclick="loadStep(${index})">
+                    <span class="step-number">${index + 1}</span>
+                    <span class="step-name">${step.name[currentLanguage]}</span>
+                    ${isCompleted ? '<span class="step-check">✓</span>' : ''}
+                </div>
+                `;
+            }).join('')}
+        </div>
+    `;
+    
+    sidebar.innerHTML = '';
+    sidebar.appendChild(courseNav);
 }
 
 // Función para mostrar/ocultar teoría
@@ -165,9 +355,10 @@ function toggleTheory() {
     const theoryContent = document.getElementById('theoryContent');
     
     if (theoryPanel.style.display === 'none' || !theoryPanel.style.display) {
-        if (currentChallenge && currentChallenge.theory) {
-            const theoryText = typeof currentChallenge.theory === 'object' ? 
-                currentChallenge.theory[currentLanguage] : currentChallenge.theory;
+        const challenge = currentStep || currentChallenge;
+        if (challenge && challenge.theory) {
+            const theoryText = typeof challenge.theory === 'object' ? 
+                challenge.theory[currentLanguage] : challenge.theory;
             theoryContent.innerHTML = theoryText;
             theoryPanel.style.display = 'flex';
         } else {
@@ -178,13 +369,232 @@ function toggleTheory() {
     }
 }
 
+// Función para mostrar menú de cursos
+function showCoursesMenu() {
+    currentCourse = null;
+    currentStep = null;
+    currentChallenge = null;
+    
+    // Actualizar URL con query string
+    updateURL('mode=courses');
+    
+    // Cambiar a modo CSS sin actualizar URL (para evitar conflicto)
+    switchPracticeMode('css', false);
+    
+    // Limpiar vista previa
+    clearPreviews();
+    
+    // Limpiar editores
+    if (cssEditor) {
+        cssEditor.setContent('');
+    }
+    if (htmlEditor) {
+        htmlEditor.setContent('');
+    }
+    
+    // Actualizar botones de modo
+    updateModeButtons('courses');
+    
+    const sidebar = document.querySelector('.sidebar');
+    if (!sidebar) return;
+    
+    const coursesMenu = document.createElement('div');
+    coursesMenu.className = 'courses-menu';
+    coursesMenu.innerHTML = `
+        <div class="menu-header">
+            <h2>🎓 Cursos Disponibles</h2>
+            <button onclick="showChallengesMenu()" class="btn-back">← Challenges</button>
+        </div>
+        <div class="courses-list">
+            ${Object.values(courses).map(course => {
+                const courseProgress = JSON.parse(localStorage.getItem('courseProgress')) || {};
+                const progress = courseProgress[course.id] || { completedSteps: [], currentStep: 0 };
+                const completionPercentage = Math.round((progress.completedSteps.length / course.totalSteps) * 100);
+                
+                return `
+                    <div class="course-card" onclick="loadCourse('${course.id}')">
+                        <div class="course-info">
+                            <h3>${course.name[currentLanguage]}</h3>
+                            <p class="course-description">${course.description[currentLanguage]}</p>
+                            <div class="course-meta">
+                                <span class="course-level">📊 ${course.level}</span>
+                                <span class="course-time">⏱️ ${course.estimatedTime}</span>
+                                <span class="course-steps">📝 ${course.totalSteps} steps</span>
+                            </div>
+                            <div class="course-skills">
+                                ${course.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('')}
+                            </div>
+                        </div>
+                        <div class="course-progress">
+                            <div class="progress-circle">
+                                <span>${completionPercentage}%</span>
+                            </div>
+                            <div class="progress-text">
+                                ${progress.completedSteps.length}/${course.totalSteps} completado
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('')}
+        </div>
+    `;
+    
+    sidebar.innerHTML = '';
+    sidebar.appendChild(coursesMenu);
+    
+    // Actualizar título de la app
+    const appTitle = document.querySelector('.app-title');
+    if (appTitle) {
+        appTitle.textContent = '🎓 Cursos CSS';
+    }
+    
+    addTerminalMessage('🎓 Mostrando cursos progresivos disponibles', 'info');
+}
+
+// Función para mostrar menú de challenges (función existente mejorada)
+function showChallengesMenu() {
+    currentCourse = null;
+    currentStep = null;
+    currentChallenge = null;
+    
+    // Actualizar URL con query string
+    updateURL('mode=challenges');
+    
+    // Cambiar a modo CSS sin actualizar URL (para evitar conflicto)
+    switchPracticeMode('css', false);
+    
+    // Limpiar vista previa
+    clearPreviews();
+    
+    // Limpiar editores
+    if (cssEditor) {
+        cssEditor.setContent('');
+    }
+    if (htmlEditor) {
+        htmlEditor.setContent('');
+    }
+    
+    // Actualizar botones de modo
+    updateModeButtons('css');
+    
+    // Restaurar la funcionalidad original de challenges
+    const appTitle = document.querySelector('.app-title');
+    if (appTitle) {
+        appTitle.textContent = t('appTitle');
+    }
+    
+    // Restaurar sidebar original con challenges
+    const sidebar = document.querySelector('.sidebar');
+    if (!sidebar) return;
+    
+    sidebar.innerHTML = `
+        <div class="sidebar-header">${t('challengesExplorer')}</div>
+        <div class="challenges-list" id="challengesList"></div>
+    `;
+    
+    // Renderizar lista de challenges original
+    renderChallengesList();
+    addTerminalMessage('🔄 Mostrando challenges individuales', 'info');
+}
+
+// Función para renderizar la lista de challenges (necesaria para la funcionalidad original)
+function renderChallengesList() {
+    const challengesList = document.getElementById('challengesList');
+    if (!challengesList) return;
+    
+    let html = '';
+    
+    // Agregar botón para acceder a cursos
+    html += `
+        <div class="course-access-section">
+            <button class="btn-course-access" onclick="showCoursesMenu()">
+                🎓 Ver Cursos Progresivos
+            </button>
+        </div>
+    `;
+    
+    Object.keys(challenges).forEach(level => {
+        html += `<div class="level-section">
+            <h3 class="level-title">${level.charAt(0).toUpperCase() + level.slice(1)}</h3>
+            <div class="challenges-grid">`;
+        
+        challenges[level].forEach(challenge => {
+            const challengeName = typeof challenge.name === 'object' ? 
+                challenge.name[currentLanguage] : challenge.name;
+            const isCompleted = completedChallenges.includes(challenge.id);
+            
+            html += `
+                <div class="challenge-item ${isCompleted ? 'completed' : ''}" 
+                     onclick="loadChallenge('${level}', ${JSON.stringify(challenge).replace(/"/g, '&quot;')})">
+                    <div class="challenge-icon">${isCompleted ? '✅' : '📝'}</div>
+                    <div class="challenge-name">${challengeName}</div>
+                    ${isCompleted ? '<div class="completed-badge">Completado</div>' : ''}
+                </div>
+            `;
+        });
+        
+        html += `</div></div>`;
+    });
+    
+    challengesList.innerHTML = html;
+}
+
+// Función para cargar un challenge individual
+function loadChallenge(level, challenge) {
+    // Guardar el progreso del desafío anterior antes de cambiar
+    if (currentChallenge) {
+        saveProgress();
+    }
+    
+    currentChallenge = { level, ...challenge };
+    currentCourse = null; // Limpiar curso
+    currentStep = null;
+    
+    // Actualizar título
+    const appTitle = document.querySelector('.app-title');
+    if (appTitle) {
+        const challengeName = typeof challenge.name === 'object' ? 
+            challenge.name[currentLanguage] : challenge.name;
+        appTitle.textContent = `${t('appTitle')} - ${challengeName}`;
+    }
+    
+    // Cargar HTML del challenge usando setupPreviews
+    setupPreviews(challenge);
+    
+    // Mostrar instrucciones
+    const instructions = typeof challenge.instructions === 'object' ? 
+        challenge.instructions[currentLanguage] : challenge.instructions;
+    addTerminalMessage(`📋 ${instructions}`, 'info');
+    
+    // Cargar progreso guardado SOLO para challenges
+    loadProgress();
+}
+
+// Función para actualizar el modo de botones en la barra superior
+function updateModeButtons(activeMode) {
+    const cssMode = document.getElementById('cssMode');
+    const coursesMode = document.getElementById('coursesMode');
+    const typingMode = document.getElementById('typingMode');
+    
+    // Remover clase active de todos
+    [cssMode, coursesMode, typingMode].forEach(btn => {
+        if (btn) btn.classList.remove('active');
+    });
+    
+    // Agregar clase active al modo seleccionado
+    if (activeMode === 'css' && cssMode) cssMode.classList.add('active');
+    if (activeMode === 'courses' && coursesMode) coursesMode.classList.add('active');
+    if (activeMode === 'typing' && typingMode) typingMode.classList.add('active');
+}
+
 function copySolution() {
-    if (!currentChallenge) {
+    if (!currentChallenge && !currentStep) {
         addTerminalMessage(t('noChallenge'), 'error');
         return;
     }
     
-    const solution = currentChallenge.targetCSS;
+    const challenge = currentStep || currentChallenge;
+    const solution = challenge.targetCSS;
     
     // Copiar al portapapeles
     navigator.clipboard.writeText(solution).then(() => {
@@ -206,7 +616,7 @@ function copySolution() {
     });
 }
 
-// Función para guardar progreso
+// Función para guardar progreso de CHALLENGES únicamente
 function saveProgress() {
     if (!currentChallenge) return;
     
@@ -364,49 +774,210 @@ function setupPreviews(challenge) {
         targetStyleElement = null;
     }
     
-    userPreview.innerHTML = challenge.html;
-    targetPreview.innerHTML = challenge.html;
+    // Crear HTML con clases únicas para cada preview
+    const originalHtml = challenge.html;
     
-    // Extraer el selector del CSS del desafío
+    // Para userPreview: agregar prefijo 'user-' a todas las clases
+    const userHtml = originalHtml.replace(/class="([^"]*)"/g, (match, classes) => {
+        const prefixedClasses = classes.split(' ').map(cls => `user-${cls}`).join(' ');
+        return `class="${prefixedClasses}"`;
+    });
+    
+    // Para targetPreview: agregar prefijo 'target-' a todas las clases
+    const targetHtml = originalHtml.replace(/class="([^"]*)"/g, (match, classes) => {
+        const prefixedClasses = classes.split(' ').map(cls => `target-${cls}`).join(' ');
+        return `class="${prefixedClasses}"`;
+    });
+    
+    userPreview.innerHTML = userHtml;
+    targetPreview.innerHTML = targetHtml;
+    
+    // Crear estilos para el objetivo con clases prefijadas
     const cssText = challenge.targetCSS;
-    const selectorMatch = cssText.match(/^([^{]+)\s*{/);
-    
     targetStyleElement = document.createElement('style');
-    if (selectorMatch && selectorMatch[1].trim()) {
-        // Si hay un selector específico en el CSS, usarlo con el prefijo del targetPreview
-        const selector = selectorMatch[1].trim();
-        const cssContent = cssText.substring(cssText.indexOf('{'));
-        targetStyleElement.textContent = `#targetPreview ${selector} ${cssContent}`;
-    } else {
-        // Si no hay selector, aplicar al elemento dentro del preview
-        targetStyleElement.textContent = `#targetPreview > * { ${cssText} }`;
-    }
+    targetStyleElement.id = 'target-styles-element';
+    
+    // Reemplazar selectores de clase en el CSS objetivo
+    const targetCSS = cssText.replace(/\.([a-zA-Z][\w-]*)/g, '.target-$1');
+    targetStyleElement.textContent = targetCSS;
     document.head.appendChild(targetStyleElement);
 }
 
 function updatePreview(css) {
-    if (!currentChallenge) return;
+    if (!currentChallenge && !currentStep) return;
     
     if (userStyleElement) {
         userStyleElement.remove();
     }
     
     userStyleElement = document.createElement('style');
+    userStyleElement.id = 'user-styles-element';
+    
     // Extraer el selector del CSS
     const userSelectorMatch = css.match(/^([^{]+)\s*{/);
     
-    if (userSelectorMatch && userSelectorMatch[1].trim()) {
-        // Si hay un selector específico, usarlo con el prefijo del userPreview
-        const selector = userSelectorMatch[1].trim();
-        const cssContent = css.substring(css.indexOf('{'));
-        userStyleElement.textContent = `#userPreview ${selector} ${cssContent}`;
-    } else {
-        // Si no hay selector, aplicarlo al elemento dentro del preview
-        const cssContent = css.includes('{') ? css.substring(css.indexOf('{') + 1) : css;
-        const cleanCss = cssContent.endsWith('}') ? cssContent.substring(0, cssContent.length - 1) : cssContent;
-        userStyleElement.textContent = `#userPreview > * { ${cleanCss} }`;
-    }
+    // Reemplazar selectores de clase con prefijo 'user-'
+    const userCSS = css.replace(/\.([a-zA-Z][\w-]*)/g, '.user-$1');
+    userStyleElement.textContent = userCSS;
     document.head.appendChild(userStyleElement);
+}
+
+// Funciones para manejo de URL y query strings
+function updateURL(queryString) {
+    const url = new URL(window.location);
+    const params = new URLSearchParams(queryString);
+    
+    // Limpiar parámetros existentes y agregar nuevos
+    url.search = '';
+    params.forEach((value, key) => {
+        url.searchParams.set(key, value);
+    });
+    
+    // Actualizar URL sin recargar la página
+    window.history.pushState({}, '', url);
+}
+
+function getURLParams() {
+    const urlParams = new URLSearchParams(window.location.search);
+    return {
+        mode: urlParams.get('mode') || 'challenges'
+    };
+}
+
+function initializeFromURL() {
+    const params = getURLParams();
+    
+    switch (params.mode) {
+        case 'courses':
+            showCoursesMenu();
+            break;
+        case 'typing':
+            switchPracticeMode('typing');
+            break;
+        case 'challenges':
+        default:
+            showChallengesMenu();
+            break;
+    }
+}
+
+// Funciones para persistencia de CURSOS únicamente
+function saveCourseProgress() {
+    if (!currentCourse || !currentStep) {
+        console.log('Cannot save: no course or step');
+        return;
+    }
+    
+    if (!cssEditor) {
+        console.log('Cannot save: no cssEditor');
+        return;
+    }
+    
+    // Guardar progreso del curso incluyendo código de cada step
+    let courseProgress = JSON.parse(localStorage.getItem('courseProgress')) || {};
+    if (!courseProgress[currentCourse.id]) {
+        courseProgress[currentCourse.id] = {
+            completedSteps: [],
+            currentStep: 0,
+            lastAccessed: Date.now(),
+            stepCodes: {}
+        };
+    }
+    
+    // Guardar código del step actual
+    const currentCode = cssEditor.getContent();
+    courseProgress[currentCourse.id].stepCodes[currentStepIndex] = {
+        code: currentCode,
+        timestamp: Date.now(),
+        stepId: currentStep.id
+    };
+    
+    courseProgress[currentCourse.id].currentStep = currentStepIndex;
+    courseProgress[currentCourse.id].lastAccessed = Date.now();
+    
+    console.log(`SAVING: course=${currentCourse.id}, step=${currentStepIndex}, code="${currentCode}"`);
+    localStorage.setItem('courseProgress', JSON.stringify(courseProgress));
+    
+    // Verificar que se guardó correctamente
+    const saved = JSON.parse(localStorage.getItem('courseProgress'));
+    console.log('SAVED DATA:', saved[currentCourse.id]);
+}
+
+function loadCourseProgress() {
+    if (!currentCourse || !currentStep) {
+        console.log('No course or step available for loading progress');
+        return;
+    }
+    
+    // Cargar desde courseProgress en lugar de claves separadas
+    const courseProgress = JSON.parse(localStorage.getItem('courseProgress')) || {};
+    const courseData = courseProgress[currentCourse.id];
+    
+    console.log(`Loading progress for course: ${currentCourse.id}, step: ${currentStepIndex}`, courseData);
+    
+    if (courseData && courseData.stepCodes && courseData.stepCodes[currentStepIndex]) {
+        const stepData = courseData.stepCodes[currentStepIndex];
+        if (cssEditor && stepData.code) {
+            console.log('Setting editor content:', stepData.code);
+            cssEditor.setContent(stepData.code);
+            updatePreview(stepData.code);
+            addTerminalMessage(`📂 Código cargado: Step ${currentStepIndex + 1}`, 'info');
+        }
+    } else {
+        // Si no hay progreso guardado, limpiar editor
+        console.log('No saved progress found, clearing editor');
+        if (cssEditor) {
+            cssEditor.setContent('');
+        }
+        addTerminalMessage(`📝 Step ${currentStepIndex + 1}: Nuevo código`, 'info');
+    }
+}
+
+function markStepAsCompleted(courseId, stepId, stepIndex) {
+    let courseProgress = JSON.parse(localStorage.getItem('courseProgress')) || {};
+    
+    if (!courseProgress[courseId]) {
+        courseProgress[courseId] = {
+            completedSteps: [],
+            currentStep: 0,
+            lastAccessed: Date.now()
+        };
+    }
+    
+    // Agregar step a completados si no está ya
+    if (!courseProgress[courseId].completedSteps.includes(stepId)) {
+        courseProgress[courseId].completedSteps.push(stepId);
+    }
+    
+    courseProgress[courseId].lastAccessed = Date.now();
+    localStorage.setItem('courseProgress', JSON.stringify(courseProgress));
+    
+    // Actualizar UI visual
+    renderCourseNavigation();
+    addTerminalMessage(`✅ Step ${stepIndex + 1} completado!`, 'success');
+}
+
+function clearPreviews() {
+    // Limpiar contenido de los previews
+    const userPreview = document.getElementById('userPreview');
+    const targetPreview = document.getElementById('targetPreview');
+    
+    if (userPreview) {
+        userPreview.innerHTML = '';
+    }
+    if (targetPreview) {
+        targetPreview.innerHTML = '';
+    }
+    
+    // Remover elementos de estilo
+    if (userStyleElement) {
+        userStyleElement.remove();
+        userStyleElement = null;
+    }
+    if (targetStyleElement) {
+        targetStyleElement.remove();
+        targetStyleElement = null;
+    }
 }
 
 function updateProgress() {
@@ -433,9 +1004,20 @@ function init() {
         lineNumbersId: 'lineNumbers',
         language: 'css',
         onChange: function(code) {
+            console.log('Editor onChange triggered, code:', code);
+            console.log('currentChallenge:', currentChallenge);
+            console.log('currentStep:', currentStep);
+            console.log('currentCourse:', currentCourse);
+            
             updatePreview(code);
             if (currentChallenge) {
+                console.log('Saving challenge progress');
                 saveProgress();
+            } else if (currentStep && currentCourse) {
+                console.log('Saving course progress');
+                saveCourseProgress();
+            } else {
+                console.log('No saving - conditions not met');
             }
         }
     });
@@ -455,54 +1037,23 @@ function init() {
         document.getElementById('languageSelect').value = savedLanguage;
     }
     
-    updateUI();
-    renderChallengesList();
-    
-    // Configurar atajos de teclado globales
-    document.addEventListener('keydown', (e) => {
-        if (e.ctrlKey && e.key === 's') {
-            e.preventDefault();
-            validateChallenge();
-        }
-        if (e.ctrlKey && e.key === 'Enter') {
-            e.preventDefault();
-            validateChallenge();
-        }
-        if (e.metaKey && e.key === '1') {
-            e.preventDefault();
-            switchTab('html');
-        }
-        if (e.metaKey && e.key === '2') {
-            e.preventDefault();
-            switchTab('css');
-        }
-        if (e.key === 'F1') {
-            e.preventDefault();
-            showHint();
-        }
-    });
-
-    // Cargar desafíos completados
-    const savedCompleted = localStorage.getItem('cssCompletedChallenges');
-    if (savedCompleted) {
-        completedChallenges = JSON.parse(savedCompleted);
-    }
-    
-    // Cargar progreso de código
+    // Cargar progreso guardado
     const savedProgress = localStorage.getItem('cssProgress');
     if (savedProgress) {
         userProgress = JSON.parse(savedProgress);
     }
     
-    updateProgress();
-    renderChallengesList();
-
-    addTerminalMessage(t('welcome'), 'info');
-    addTerminalMessage(t('keyboardShortcuts'), 'hint');
-    addTerminalMessage(`  ${t('validateShortcut')}`, 'hint');
-    addTerminalMessage(`  ${t('tabShortcut')}`, 'hint');
-    addTerminalMessage(`  ${t('indentShortcut')}`, 'hint');
-    addTerminalMessage(`  ${t('hintShortcut')}`, 'hint');
+    // Cargar challenges completados
+    const savedCompleted = localStorage.getItem('completedChallenges');
+    if (savedCompleted) {
+        completedChallenges = JSON.parse(savedCompleted);
+    }
+    
+    // Actualizar UI inicial
+    updateUI();
+    
+    // Inicializar desde URL o mostrar challenges por defecto
+    initializeFromURL();
 }
 
 // Inicializar cuando el DOM esté listo
@@ -513,8 +1064,13 @@ if (document.readyState === 'loading') {
 }
 
 // Función para cambiar entre modos de práctica
-function switchPracticeMode(mode) {
+function switchPracticeMode(mode, updateUrl = true) {
     currentPracticeMode = mode;
+    
+    // Actualizar URL con query string solo si se especifica
+    if (updateUrl) {
+        updateURL(`mode=${mode}`);
+    }
     
     // Actualizar botones del selector de modo
     document.querySelectorAll('.mode-btn').forEach(btn => {
@@ -523,18 +1079,27 @@ function switchPracticeMode(mode) {
     
     if (mode === 'css') {
         document.getElementById('cssMode').classList.add('active');
-        document.getElementById('cssPracticeMode').style.display = 'flex';
-        document.getElementById('typingPracticeMode').style.display = 'none';
+        
+        // Mostrar interfaz CSS y ocultar typing
+        const cssPracticeMode = document.getElementById('cssPracticeMode');
+        const typingPracticeMode = document.getElementById('typingPracticeMode');
+        
+        if (cssPracticeMode) cssPracticeMode.style.display = 'flex';
+        if (typingPracticeMode) typingPracticeMode.style.display = 'none';
+        
         document.getElementById('currentMode').textContent = 'CSS3';
         
-        // Reinicializar el modo CSS si es necesario
-        if (typeof loadChallenges === 'function') {
-            loadChallenges();
-        }
+        // No llamar showChallengesMenu aquí para evitar recursión
     } else if (mode === 'typing') {
         document.getElementById('typingMode').classList.add('active');
-        document.getElementById('cssPracticeMode').style.display = 'none';
-        document.getElementById('typingPracticeMode').style.display = 'block';
+        
+        // Mostrar interfaz typing y ocultar CSS
+        const cssPracticeMode = document.getElementById('cssPracticeMode');
+        const typingPracticeMode = document.getElementById('typingPracticeMode');
+        
+        if (cssPracticeMode) cssPracticeMode.style.display = 'none';
+        if (typingPracticeMode) typingPracticeMode.style.display = 'block';
+        
         document.getElementById('currentMode').textContent = 'Digitación';
         
         // Inicializar el modo de digitación

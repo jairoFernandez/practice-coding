@@ -1,3 +1,823 @@
+// Estructura de cursos con steps progresivos
+const courses = {
+  "dibujo-css": {
+    id: "dibujo-css",
+    name: {
+      es: "🏠 Dibuja con CSS: De Cero a Pro",
+      en: "🏠 Draw with CSS: Zero to Pro"
+    },
+    description: {
+      es: "Aprende a crear dibujos increíbles usando únicamente HTML y CSS, desde formas básicas hasta ilustraciones complejas",
+      en: "Learn to create amazing drawings using only HTML and CSS, from basic shapes to complex illustrations"
+    },
+    level: "principiante",
+    totalSteps: 8,
+    estimatedTime: "2-3 horas",
+    skills: ["CSS Shapes", "Positioning", "Transforms", "Pseudo-elements", "Advanced Selectors"],
+    steps: [
+      {
+        id: "step-1",
+        stepNumber: 1,
+        name: {
+          es: "Formas Básicas: Cuadrado y Círculo",
+          en: "Basic Shapes: Square and Circle"
+        },
+        html: `<div class="container">
+  <div class="square"></div>
+  <div class="circle"></div>
+</div>`,
+        targetCSS: `.container { display: flex; gap: 20px; justify-content: center; margin-top: 50px; }
+.square { width: 100px; height: 100px; background-color: #e74c3c; }
+.circle { width: 100px; height: 100px; background-color: #3498db; border-radius: 50%; }`,
+        instructions: {
+          es: "Crea un cuadrado rojo y un círculo azul usando CSS",
+          en: "Create a red square and a blue circle using CSS"
+        },
+        theory: {
+          es: `<h3>🔷 Formas Básicas con CSS</h3>
+          <p>Las formas básicas son la base de cualquier dibujo CSS. Aprenderemos a crear:</p>
+          <ul>
+            <li><strong>Cuadrados:</strong> width y height iguales</li>
+            <li><strong>Círculos:</strong> border-radius: 50%</li>
+          </ul>
+          <h4>Propiedades clave:</h4>
+          <pre>.cuadrado {
+  width: 100px;
+  height: 100px;
+  background-color: red;
+}
+
+.circulo {
+  width: 100px;
+  height: 100px;
+  background-color: blue;
+  border-radius: 50%;
+}</pre>`,
+          en: `<h3>🔷 Basic Shapes with CSS</h3>
+          <p>Basic shapes are the foundation of any CSS drawing. We'll learn to create:</p>
+          <ul>
+            <li><strong>Squares:</strong> equal width and height</li>
+            <li><strong>Circles:</strong> border-radius: 50%</li>
+          </ul>
+          <h4>Key properties:</h4>
+          <pre>.square {
+  width: 100px;
+  height: 100px;
+  background-color: red;
+}
+
+.circle {
+  width: 100px;
+  height: 100px;
+  background-color: blue;
+  border-radius: 50%;
+}</pre>`
+        },
+        hint: {
+          es: "Usa border-radius: 50% para hacer círculos perfectos",
+          en: "Use border-radius: 50% to make perfect circles"
+        },
+        validation: (css) => css.includes('border-radius') && css.includes('50%') && css.includes('width') && css.includes('height')
+      },
+      {
+        id: "step-2",
+        stepNumber: 2,
+        name: {
+          es: "Triángulos y Formas Avanzadas",
+          en: "Triangles and Advanced Shapes"
+        },
+        html: `<div class="container">
+  <div class="triangle"></div>
+  <div class="diamond"></div>
+</div>`,
+        targetCSS: `.container { display: flex; gap: 50px; justify-content: center; margin-top: 50px; align-items: center; }
+.triangle { width: 0; height: 0; border-left: 50px solid transparent; border-right: 50px solid transparent; border-bottom: 100px solid #e67e22; }
+.diamond { width: 80px; height: 80px; background-color: #9b59b6; transform: rotate(45deg); }`,
+        instructions: {
+          es: "Crea un triángulo naranja usando borders y un diamante morado usando transform",
+          en: "Create an orange triangle using borders and a purple diamond using transform"
+        },
+        theory: {
+          es: `<h3>🔺 Formas Avanzadas</h3>
+          <p>Creamos formas más complejas usando técnicas avanzadas:</p>
+          <h4>Triángulos con borders:</h4>
+          <pre>.triangulo {
+  width: 0;
+  height: 0;
+  border-left: 50px solid transparent;
+  border-right: 50px solid transparent;
+  border-bottom: 100px solid orange;
+}</pre>
+          <h4>Diamantes con transform:</h4>
+          <pre>.diamante {
+  width: 80px;
+  height: 80px;
+  background-color: purple;
+  transform: rotate(45deg);
+}</pre>`,
+          en: `<h3>🔺 Advanced Shapes</h3>
+          <p>We create more complex shapes using advanced techniques:</p>
+          <h4>Triangles with borders:</h4>
+          <pre>.triangle {
+  width: 0;
+  height: 0;
+  border-left: 50px solid transparent;
+  border-right: 50px solid transparent;
+  border-bottom: 100px solid orange;
+}</pre>
+          <h4>Diamonds with transform:</h4>
+          <pre>.diamond {
+  width: 80px;
+  height: 80px;
+  background-color: purple;
+  transform: rotate(45deg);
+}</pre>`
+        },
+        hint: {
+          es: "Los triángulos se crean con width: 0, height: 0 y borders creativos",
+          en: "Triangles are created with width: 0, height: 0 and creative borders"
+        },
+        validation: (css) => css.includes('border-left') && css.includes('transparent') && css.includes('transform') && css.includes('rotate')
+      },
+      {
+        id: "step-3",
+        stepNumber: 3,
+        name: {
+          es: "Posicionamiento: Base de la Casa",
+          en: "Positioning: House Foundation"
+        },
+        html: `<div class="house">
+  <div class="foundation"></div>
+  <div class="ground"></div>
+</div>`,
+        targetCSS: `.house { position: relative; width: 400px; height: 300px; margin: 50px auto; }
+.foundation { width: 200px; height: 120px; background-color: #8b4513; position: absolute; bottom: 20px; left: 100px; }
+.ground { width: 100%; height: 20px; background-color: #228b22; position: absolute; bottom: 0; }`,
+        instructions: {
+          es: "Crea la base de una casa con un rectángulo marrón sobre un suelo verde usando position absolute",
+          en: "Create a house foundation with a brown rectangle on green ground using position absolute"
+        },
+        theory: {
+          es: `<h3>📍 Posicionamiento CSS</h3>
+          <p>El posicionamiento es clave para crear dibujos complejos:</p>
+          <h4>Position: relative vs absolute:</h4>
+          <ul>
+            <li><strong>relative:</strong> Contenedor de referencia</li>
+            <li><strong>absolute:</strong> Posición exacta dentro del contenedor</li>
+          </ul>
+          <pre>.contenedor {
+  position: relative; /* Referencia */
+  width: 400px;
+  height: 300px;
+}
+
+.elemento {
+  position: absolute;
+  bottom: 20px; /* 20px desde abajo */
+  left: 100px;  /* 100px desde izquierda */
+}</pre>`,
+          en: `<h3>📍 CSS Positioning</h3>
+          <p>Positioning is key to creating complex drawings:</p>
+          <h4>Position: relative vs absolute:</h4>
+          <ul>
+            <li><strong>relative:</strong> Reference container</li>
+            <li><strong>absolute:</strong> Exact position within container</li>
+          </ul>
+          <pre>.container {
+  position: relative; /* Reference */
+  width: 400px;
+  height: 300px;
+}
+
+.element {
+  position: absolute;
+  bottom: 20px; /* 20px from bottom */
+  left: 100px;  /* 100px from left */
+}</pre>`
+        },
+        hint: {
+          es: "Usa position: relative en el contenedor y position: absolute en los elementos hijos",
+          en: "Use position: relative on container and position: absolute on child elements"
+        },
+        validation: (css) => css.includes('position: relative') && css.includes('position: absolute') && css.includes('bottom') && css.includes('left')
+      },
+      {
+        id: "step-4",
+        stepNumber: 4,
+        name: {
+          es: "Techo Triangular",
+          en: "Triangular Roof"
+        },
+        html: `<div class="house">
+  <div class="roof"></div>
+  <div class="foundation"></div>
+  <div class="ground"></div>
+</div>`,
+        targetCSS: `.house { position: relative; width: 400px; height: 300px; margin: 50px auto; }
+.roof { width: 0; height: 0; border-left: 120px solid transparent; border-right: 120px solid transparent; border-bottom: 80px solid #dc143c; position: absolute; top: 60px; left: 80px; }
+.foundation { width: 200px; height: 120px; background-color: #8b4513; position: absolute; bottom: 20px; left: 100px; }
+.ground { width: 100%; height: 20px; background-color: #228b22; position: absolute; bottom: 0; }`,
+        instructions: {
+          es: "Agrega un techo triangular rojo usando la técnica de borders",
+          en: "Add a red triangular roof using the border technique"
+        },
+        theory: {
+          es: `<h3>🏠 Combinando Formas</h3>
+          <p>Ahora combinamos las técnicas aprendidas para crear estructuras más complejas.</p>
+          <h4>Techo triangular:</h4>
+          <pre>.techo {
+  width: 0;
+  height: 0;
+  border-left: 120px solid transparent;
+  border-right: 120px solid transparent;
+  border-bottom: 80px solid red;
+  position: absolute;
+  top: 60px;
+  left: 80px;
+}</pre>`,
+          en: `<h3>🏠 Combining Shapes</h3>
+          <p>Now we combine learned techniques to create more complex structures.</p>
+          <h4>Triangular roof:</h4>
+          <pre>.roof {
+  width: 0;
+  height: 0;
+  border-left: 120px solid transparent;
+  border-right: 120px solid transparent;
+  border-bottom: 80px solid red;
+  position: absolute;
+  top: 60px;
+  left: 80px;
+}</pre>`
+        },
+        hint: {
+          es: "El techo debe estar posicionado encima de la base usando top y left",
+          en: "The roof should be positioned above the foundation using top and left"
+        },
+        validation: (css) => css.includes('border-bottom') && css.includes('transparent') && css.includes('top:') && css.includes('left:')
+      },
+      {
+        id: "step-5",
+        stepNumber: 5,
+        name: {
+          es: "Puerta y Ventana",
+          en: "Door and Window"
+        },
+        html: `<div class="house">
+  <div class="roof"></div>
+  <div class="foundation"></div>
+  <div class="door"></div>
+  <div class="window"></div>
+  <div class="ground"></div>
+</div>`,
+        targetCSS: `.house { position: relative; width: 400px; height: 300px; margin: 50px auto; }
+.roof { width: 0; height: 0; border-left: 120px solid transparent; border-right: 120px solid transparent; border-bottom: 80px solid #dc143c; position: absolute; top: 60px; left: 80px; }
+.foundation { width: 200px; height: 120px; background-color: #8b4513; position: absolute; bottom: 20px; left: 100px; }
+.door { width: 30px; height: 60px; background-color: #654321; position: absolute; bottom: 20px; left: 130px; }
+.window { width: 40px; height: 40px; background-color: #87ceeb; position: absolute; bottom: 60px; left: 220px; border: 2px solid #000; }
+.ground { width: 100%; height: 20px; background-color: #228b22; position: absolute; bottom: 0; }`,
+        instructions: {
+          es: "Agrega una puerta marrón oscura y una ventana azul con borde negro",
+          en: "Add a dark brown door and a blue window with black border"
+        },
+        theory: {
+          es: `<h3>🚪 Detalles Arquitectónicos</h3>
+          <p>Los detalles hacen la diferencia en nuestros dibujos CSS.</p>
+          <h4>Elementos superpuestos:</h4>
+          <ul>
+            <li>La puerta va sobre la base de la casa</li>
+            <li>La ventana también se superpone</li>
+            <li>Usamos z-index si necesitamos controlar capas</li>
+          </ul>
+          <pre>.puerta {
+  width: 30px;
+  height: 60px;
+  background-color: #654321;
+  position: absolute;
+  bottom: 20px; /* Alineada con la base */
+  left: 130px;
+}</pre>`,
+          en: `<h3>🚪 Architectural Details</h3>
+          <p>Details make the difference in our CSS drawings.</p>
+          <h4>Overlapping elements:</h4>
+          <ul>
+            <li>Door goes over the house foundation</li>
+            <li>Window also overlaps</li>
+            <li>Use z-index if we need to control layers</li>
+          </ul>
+          <pre>.door {
+  width: 30px;
+  height: 60px;
+  background-color: #654321;
+  position: absolute;
+  bottom: 20px; /* Aligned with foundation */
+  left: 130px;
+}</pre>`
+        },
+        hint: {
+          es: "La puerta debe estar alineada con la base (mismo valor de bottom)",
+          en: "The door should be aligned with the foundation (same bottom value)"
+        },
+        validation: (css) => css.includes('.door') && css.includes('.window') && css.includes('border:') && css.includes('#87ceeb')
+      },
+      {
+        id: "step-6",
+        stepNumber: 6,
+        name: {
+          es: "Chimenea con Pseudo-elementos",
+          en: "Chimney with Pseudo-elements"
+        },
+        html: `<div class="house">
+  <div class="roof"></div>
+  <div class="foundation"></div>
+  <div class="door"></div>
+  <div class="window"></div>
+  <div class="chimney"></div>
+  <div class="ground"></div>
+</div>`,
+        targetCSS: `.house { position: relative; width: 400px; height: 300px; margin: 50px auto; }
+.roof { width: 0; height: 0; border-left: 120px solid transparent; border-right: 120px solid transparent; border-bottom: 80px solid #dc143c; position: absolute; top: 60px; left: 80px; }
+.foundation { width: 200px; height: 120px; background-color: #8b4513; position: absolute; bottom: 20px; left: 100px; }
+.door { width: 30px; height: 60px; background-color: #654321; position: absolute; bottom: 20px; left: 130px; }
+.window { width: 40px; height: 40px; background-color: #87ceeb; position: absolute; bottom: 60px; left: 220px; border: 2px solid #000; }
+.chimney { width: 20px; height: 60px; background-color: #696969; position: absolute; top: 40px; right: 120px; }
+.chimney::after { content: ''; width: 15px; height: 15px; background-color: #ddd; border-radius: 50%; position: absolute; top: -10px; left: 2px; }
+.ground { width: 100%; height: 20px; background-color: #228b22; position: absolute; bottom: 0; }`,
+        instructions: {
+          es: "Agrega una chimenea gris con humo usando pseudo-elemento ::after",
+          en: "Add a gray chimney with smoke using ::after pseudo-element"
+        },
+        theory: {
+          es: `<h3>🔥 Pseudo-elementos</h3>
+          <p>Los pseudo-elementos nos permiten agregar contenido extra sin HTML adicional.</p>
+          <h4>::after y ::before:</h4>
+          <ul>
+            <li><strong>::after:</strong> Agrega contenido después del elemento</li>
+            <li><strong>::before:</strong> Agrega contenido antes del elemento</li>
+            <li><strong>content: '';</strong> Obligatorio para que aparezcan</li>
+          </ul>
+          <pre>.chimenea::after {
+  content: ''; /* Obligatorio */
+  width: 15px;
+  height: 15px;
+  background-color: #ddd;
+  border-radius: 50%;
+  position: absolute;
+  top: -10px;
+  left: 2px;
+}</pre>`,
+          en: `<h3>🔥 Pseudo-elements</h3>
+          <p>Pseudo-elements allow us to add extra content without additional HTML.</p>
+          <h4>::after and ::before:</h4>
+          <ul>
+            <li><strong>::after:</strong> Adds content after the element</li>
+            <li><strong>::before:</strong> Adds content before the element</li>
+            <li><strong>content: '';</strong> Required for them to appear</li>
+          </ul>
+          <pre>.chimney::after {
+  content: ''; /* Required */
+  width: 15px;
+  height: 15px;
+  background-color: #ddd;
+  border-radius: 50%;
+  position: absolute;
+  top: -10px;
+  left: 2px;
+}</pre>`
+        },
+        hint: {
+          es: "No olvides content: '' en el pseudo-elemento, es obligatorio",
+          en: "Don't forget content: '' in the pseudo-element, it's required"
+        },
+        validation: (css) => css.includes('::after') && css.includes("content: ''") && css.includes('.chimney') && css.includes('border-radius: 50%')
+      },
+      {
+        id: "step-7",
+        stepNumber: 7,
+        name: {
+          es: "Sol y Nubes",
+          en: "Sun and Clouds"
+        },
+        html: `<div class="scene">
+  <div class="sun"></div>
+  <div class="cloud cloud1"></div>
+  <div class="cloud cloud2"></div>
+  <div class="house">
+    <div class="roof"></div>
+    <div class="foundation"></div>
+    <div class="door"></div>
+    <div class="window"></div>
+    <div class="chimney"></div>
+    <div class="ground"></div>
+  </div>
+</div>`,
+        targetCSS: `.scene { position: relative; width: 500px; height: 400px; margin: 20px auto; background: linear-gradient(to bottom, #87ceeb 0%, #98fb98 100%); }
+.sun { width: 60px; height: 60px; background-color: #ffd700; border-radius: 50%; position: absolute; top: 30px; right: 50px; }
+.cloud { background-color: white; border-radius: 50px; position: absolute; }
+.cloud1 { width: 80px; height: 40px; top: 50px; left: 80px; }
+.cloud1::before { content: ''; width: 50px; height: 50px; background-color: white; border-radius: 50%; position: absolute; top: -25px; left: 10px; }
+.cloud2 { width: 60px; height: 30px; top: 80px; right: 150px; }
+.house { position: relative; width: 400px; height: 300px; margin: 50px auto 0; }
+.roof { width: 0; height: 0; border-left: 120px solid transparent; border-right: 120px solid transparent; border-bottom: 80px solid #dc143c; position: absolute; top: 60px; left: 80px; }
+.foundation { width: 200px; height: 120px; background-color: #8b4513; position: absolute; bottom: 20px; left: 100px; }
+.door { width: 30px; height: 60px; background-color: #654321; position: absolute; bottom: 20px; left: 130px; }
+.window { width: 40px; height: 40px; background-color: #87ceeb; position: absolute; bottom: 60px; left: 220px; border: 2px solid #000; }
+.chimney { width: 20px; height: 60px; background-color: #696969; position: absolute; top: 40px; right: 120px; }
+.chimney::after { content: ''; width: 15px; height: 15px; background-color: #ddd; border-radius: 50%; position: absolute; top: -10px; left: 2px; }
+.ground { width: 100%; height: 20px; background-color: #228b22; position: absolute; bottom: 0; }`,
+        instructions: {
+          es: "Crea una escena completa con cielo degradado, sol dorado y nubes blancas",
+          en: "Create a complete scene with gradient sky, golden sun and white clouds"
+        },
+        theory: {
+          es: `<h3>🌤️ Escenas Completas</h3>
+          <p>Combinamos todos los elementos para crear una ilustración completa.</p>
+          <h4>Gradientes de fondo:</h4>
+          <pre>background: linear-gradient(
+  to bottom, 
+  #87ceeb 0%,    /* Azul cielo arriba */
+  #98fb98 100%   /* Verde pasto abajo */
+);</pre>
+          <h4>Múltiples pseudo-elementos:</h4>
+          <p>Las nubes usan ::before para crear formas más complejas.</p>`,
+          en: `<h3>🌤️ Complete Scenes</h3>
+          <p>We combine all elements to create a complete illustration.</p>
+          <h4>Background gradients:</h4>
+          <pre>background: linear-gradient(
+  to bottom, 
+  #87ceeb 0%,    /* Sky blue top */
+  #98fb98 100%   /* Grass green bottom */
+);</pre>
+          <h4>Multiple pseudo-elements:</h4>
+          <p>Clouds use ::before to create more complex shapes.</p>`
+        },
+        hint: {
+          es: "El gradiente va de azul cielo arriba a verde pasto abajo",
+          en: "The gradient goes from sky blue at top to grass green at bottom"
+        },
+        validation: (css) => css.includes('linear-gradient') && css.includes('.sun') && css.includes('.cloud') && css.includes('#ffd700')
+      },
+      {
+        id: "step-8",
+        stepNumber: 8,
+        name: {
+          es: "Animación Final: Casa Viviente",
+          en: "Final Animation: Living House"
+        },
+        html: `<div class="scene">
+  <div class="sun"></div>
+  <div class="cloud cloud1"></div>
+  <div class="cloud cloud2"></div>
+  <div class="house">
+    <div class="roof"></div>
+    <div class="foundation"></div>
+    <div class="door"></div>
+    <div class="window"></div>
+    <div class="chimney"></div>
+    <div class="ground"></div>
+  </div>
+</div>`,
+        targetCSS: `.scene { position: relative; width: 500px; height: 400px; margin: 20px auto; background: linear-gradient(to bottom, #87ceeb 0%, #98fb98 100%); overflow: hidden; }
+.sun { width: 60px; height: 60px; background-color: #ffd700; border-radius: 50%; position: absolute; top: 30px; right: 50px; animation: pulse 3s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+.cloud { background-color: white; border-radius: 50px; position: absolute; animation: float 6s ease-in-out infinite; }
+@keyframes float { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(20px); } }
+.cloud1 { width: 80px; height: 40px; top: 50px; left: 80px; }
+.cloud1::before { content: ''; width: 50px; height: 50px; background-color: white; border-radius: 50%; position: absolute; top: -25px; left: 10px; }
+.cloud2 { width: 60px; height: 30px; top: 80px; right: 150px; animation-delay: -3s; }
+.house { position: relative; width: 400px; height: 300px; margin: 50px auto 0; }
+.roof { width: 0; height: 0; border-left: 120px solid transparent; border-right: 120px solid transparent; border-bottom: 80px solid #dc143c; position: absolute; top: 60px; left: 80px; }
+.foundation { width: 200px; height: 120px; background-color: #8b4513; position: absolute; bottom: 20px; left: 100px; }
+.door { width: 30px; height: 60px; background-color: #654321; position: absolute; bottom: 20px; left: 130px; transition: background-color 0.3s; }
+.door:hover { background-color: #8b4513; }
+.window { width: 40px; height: 40px; background-color: #87ceeb; position: absolute; bottom: 60px; left: 220px; border: 2px solid #000; animation: blink 4s ease-in-out infinite; }
+@keyframes blink { 0%, 90%, 100% { background-color: #87ceeb; } 95% { background-color: #ffff00; } }
+.chimney { width: 20px; height: 60px; background-color: #696969; position: absolute; top: 40px; right: 120px; }
+.chimney::after { content: ''; width: 15px; height: 15px; background-color: #ddd; border-radius: 50%; position: absolute; top: -10px; left: 2px; animation: smoke 2s ease-in-out infinite; }
+@keyframes smoke { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-20px) scale(1.5); opacity: 0; } }
+.ground { width: 100%; height: 20px; background-color: #228b22; position: absolute; bottom: 0; }`,
+        instructions: {
+          es: "Agrega animaciones: sol pulsante, nubes flotantes, ventana parpadeante y humo animado",
+          en: "Add animations: pulsing sun, floating clouds, blinking window and animated smoke"
+        },
+        theory: {
+          es: `<h3>✨ Animaciones CSS</h3>
+          <p>Las animaciones dan vida a nuestros dibujos CSS.</p>
+          <h4>Propiedades de animación:</h4>
+          <ul>
+            <li><strong>@keyframes:</strong> Define los pasos de la animación</li>
+            <li><strong>animation:</strong> Aplica la animación al elemento</li>
+            <li><strong>animation-delay:</strong> Retrasa el inicio</li>
+            <li><strong>infinite:</strong> Repite infinitamente</li>
+          </ul>
+          <pre>@keyframes pulso {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.sol {
+  animation: pulso 3s ease-in-out infinite;
+}</pre>`,
+          en: `<h3>✨ CSS Animations</h3>
+          <p>Animations bring our CSS drawings to life.</p>
+          <h4>Animation properties:</h4>
+          <ul>
+            <li><strong>@keyframes:</strong> Defines animation steps</li>
+            <li><strong>animation:</strong> Applies animation to element</li>
+            <li><strong>animation-delay:</strong> Delays the start</li>
+            <li><strong>infinite:</strong> Repeats infinitely</li>
+          </ul>
+          <pre>@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.sun {
+  animation: pulse 3s ease-in-out infinite;
+}</pre>`
+        },
+        hint: {
+          es: "Usa transform: scale() para el pulso y translateY() para el humo",
+          en: "Use transform: scale() for pulse and translateY() for smoke"
+        },
+        validation: (css) => css.includes('@keyframes') && css.includes('animation:') && css.includes('transform:') && css.includes('infinite')
+      }
+    ]
+  },
+  "flexbox-mastery": {
+    id: "flexbox-mastery",
+    name: {
+      es: "💪 Flexbox: Domina el Layout Moderno",
+      en: "💪 Flexbox: Master Modern Layout"
+    },
+    description: {
+      es: "Aprende Flexbox desde lo básico hasta técnicas avanzadas para crear layouts responsivos y flexibles",
+      en: "Learn Flexbox from basics to advanced techniques for creating responsive and flexible layouts"
+    },
+    level: "intermedio",
+    totalSteps: 2,
+    estimatedTime: "1.5-2 horas",
+    skills: ["Flexbox", "Responsive Design", "Layout", "Alignment", "Distribution"],
+    steps: [
+      {
+        id: "flex-step-1",
+        stepNumber: 1,
+        name: {
+          es: "Contenedor Flex Básico",
+          en: "Basic Flex Container"
+        },
+        html: `<div class="container">
+  <div class="item">Item 1</div>
+  <div class="item">Item 2</div>
+  <div class="item">Item 3</div>
+</div>`,
+        targetCSS: `.container { display: flex; background-color: #f0f0f0; padding: 20px; }
+.item { background-color: #007acc; color: white; padding: 15px; margin: 5px; border-radius: 4px; }`,
+        instructions: {
+          es: "Convierte el contenedor en un flex container y estiliza los items",
+          en: "Convert the container to a flex container and style the items"
+        },
+        theory: {
+          es: `<h3>🔧 Flexbox Básico</h3>
+          <p>Flexbox es un método de layout unidimensional que permite distribuir elementos en una línea.</p>
+          <h4>Propiedades básicas:</h4>
+          <ul>
+            <li><strong>display: flex;</strong> - Convierte el elemento en flex container</li>
+            <li><strong>flex-direction:</strong> row (default), column, row-reverse, column-reverse</li>
+            <li><strong>justify-content:</strong> Alineación en el eje principal</li>
+            <li><strong>align-items:</strong> Alineación en el eje cruzado</li>
+          </ul>`,
+          en: `<h3>🔧 Basic Flexbox</h3>
+          <p>Flexbox is a one-dimensional layout method for distributing elements in a line.</p>
+          <h4>Basic properties:</h4>
+          <ul>
+            <li><strong>display: flex;</strong> - Converts element to flex container</li>
+            <li><strong>flex-direction:</strong> row (default), column, row-reverse, column-reverse</li>
+            <li><strong>justify-content:</strong> Alignment on main axis</li>
+            <li><strong>align-items:</strong> Alignment on cross axis</li>
+          </ul>`
+        },
+        hint: {
+          es: "Usa display: flex en el contenedor para activar flexbox",
+          en: "Use display: flex on the container to activate flexbox"
+        },
+        validation: (css) => css.includes('display: flex') && css.includes('background-color') && css.includes('padding')
+      },
+      {
+        id: "flex-step-2",
+        stepNumber: 2,
+        name: {
+          es: "Justificación y Alineación",
+          en: "Justification and Alignment"
+        },
+        html: `<div class="container">
+  <div class="item">A</div>
+  <div class="item">B</div>
+  <div class="item">C</div>
+</div>`,
+        targetCSS: `.container { display: flex; justify-content: center; align-items: center; height: 200px; background-color: #f0f0f0; }
+.item { background-color: #007acc; color: white; padding: 20px; margin: 10px; border-radius: 8px; font-size: 18px; font-weight: bold; }`,
+        instructions: {
+          es: "Centra los items horizontal y verticalmente usando justify-content y align-items",
+          en: "Center items horizontally and vertically using justify-content and align-items"
+        },
+        theory: {
+          es: `<h3>🎯 Alineación en Flexbox</h3>
+          <h4>justify-content (eje principal):</h4>
+          <ul>
+            <li><strong>flex-start:</strong> Al inicio</li>
+            <li><strong>center:</strong> Al centro</li>
+            <li><strong>flex-end:</strong> Al final</li>
+            <li><strong>space-between:</strong> Espacio entre elementos</li>
+            <li><strong>space-around:</strong> Espacio alrededor</li>
+            <li><strong>space-evenly:</strong> Espacio uniforme</li>
+          </ul>
+          <h4>align-items (eje cruzado):</h4>
+          <ul>
+            <li><strong>stretch:</strong> Estira (default)</li>
+            <li><strong>center:</strong> Centra</li>
+            <li><strong>flex-start/flex-end:</strong> Inicio/final</li>
+          </ul>`,
+          en: `<h3>🎯 Flexbox Alignment</h3>
+          <h4>justify-content (main axis):</h4>
+          <ul>
+            <li><strong>flex-start:</strong> At start</li>
+            <li><strong>center:</strong> At center</li>
+            <li><strong>flex-end:</strong> At end</li>
+            <li><strong>space-between:</strong> Space between elements</li>
+            <li><strong>space-around:</strong> Space around</li>
+            <li><strong>space-evenly:</strong> Even space</li>
+          </ul>
+          <h4>align-items (cross axis):</h4>
+          <ul>
+            <li><strong>stretch:</strong> Stretch (default)</li>
+            <li><strong>center:</strong> Center</li>
+            <li><strong>flex-start/flex-end:</strong> Start/end</li>
+          </ul>`
+        },
+        hint: {
+          es: "Usa justify-content: center y align-items: center para centrar completamente",
+          en: "Use justify-content: center and align-items: center to center completely"
+        },
+        validation: (css) => css.includes('justify-content: center') && css.includes('align-items: center') && css.includes('height')
+      }
+    ]
+  },
+  "css-grid-pro": {
+    id: "css-grid-pro",
+    name: {
+      es: "🌐 CSS Grid: Layouts Bidimensionales",
+      en: "🌐 CSS Grid: Two-Dimensional Layouts"
+    },
+    description: {
+      es: "Domina CSS Grid para crear layouts complejos y responsivos con control total sobre filas y columnas",
+      en: "Master CSS Grid to create complex and responsive layouts with full control over rows and columns"
+    },
+    level: "avanzado",
+    totalSteps: 5,
+    estimatedTime: "2-3 horas",
+    skills: ["CSS Grid", "Layout Design", "Responsive", "Grid Areas", "Auto-placement"],
+    steps: [
+      {
+        id: "grid-step-1",
+        stepNumber: 1,
+        name: {
+          es: "Grid Básico: Filas y Columnas",
+          en: "Basic Grid: Rows and Columns"
+        },
+        html: `<div class="grid-container">
+  <div class="grid-item">1</div>
+  <div class="grid-item">2</div>
+  <div class="grid-item">3</div>
+  <div class="grid-item">4</div>
+  <div class="grid-item">5</div>
+  <div class="grid-item">6</div>
+</div>`,
+        targetCSS: `.grid-container { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 100px); gap: 10px; background-color: #f0f0f0; padding: 20px; }
+.grid-item { background-color: #007acc; color: white; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: bold; border-radius: 4px; }`,
+        instructions: {
+          es: "Crea una grilla de 3 columnas y 2 filas con gap de 10px",
+          en: "Create a grid with 3 columns and 2 rows with 10px gap"
+        },
+        theory: {
+          es: `<h3>📊 CSS Grid Básico</h3>
+          <p>CSS Grid es un sistema de layout bidimensional que permite control completo sobre filas y columnas.</p>
+          <h4>Propiedades fundamentales:</h4>
+          <ul>
+            <li><strong>display: grid;</strong> - Activa el grid</li>
+            <li><strong>grid-template-columns:</strong> Define columnas</li>
+            <li><strong>grid-template-rows:</strong> Define filas</li>
+            <li><strong>gap:</strong> Espacio entre elementos</li>
+          </ul>
+          <h4>Unidades útiles:</h4>
+          <ul>
+            <li><strong>fr:</strong> Fracción del espacio disponible</li>
+            <li><strong>repeat():</strong> Repite un patrón</li>
+            <li><strong>minmax():</strong> Valor mínimo y máximo</li>
+          </ul>`,
+          en: `<h3>📊 Basic CSS Grid</h3>
+          <p>CSS Grid is a two-dimensional layout system that allows complete control over rows and columns.</p>
+          <h4>Fundamental properties:</h4>
+          <ul>
+            <li><strong>display: grid;</strong> - Activates grid</li>
+            <li><strong>grid-template-columns:</strong> Defines columns</li>
+            <li><strong>grid-template-rows:</strong> Defines rows</li>
+            <li><strong>gap:</strong> Space between elements</li>
+          </ul>
+          <h4>Useful units:</h4>
+          <ul>
+            <li><strong>fr:</strong> Fraction of available space</li>
+            <li><strong>repeat():</strong> Repeats a pattern</li>
+            <li><strong>minmax():</strong> Minimum and maximum value</li>
+          </ul>`
+        },
+        hint: {
+          es: "Usa repeat(3, 1fr) para 3 columnas iguales y repeat(2, 100px) para 2 filas de 100px",
+          en: "Use repeat(3, 1fr) for 3 equal columns and repeat(2, 100px) for 2 rows of 100px"
+        },
+        validation: (css) => css.includes('display: grid') && css.includes('grid-template-columns') && css.includes('repeat(3, 1fr)') && css.includes('gap')
+      }
+    ]
+  },
+  "animations-magic": {
+    id: "animations-magic",
+    name: {
+      es: "✨ Animaciones CSS: Magia en Movimiento",
+      en: "✨ CSS Animations: Magic in Motion"
+    },
+    description: {
+      es: "Crea animaciones impresionantes con CSS: desde transiciones suaves hasta animaciones complejas con keyframes",
+      en: "Create impressive animations with CSS: from smooth transitions to complex keyframe animations"
+    },
+    level: "intermedio",
+    totalSteps: 4,
+    estimatedTime: "1-1.5 horas",
+    skills: ["CSS Animations", "Keyframes", "Transitions", "Transform", "Timing Functions"],
+    steps: [
+      {
+        id: "anim-step-1",
+        stepNumber: 1,
+        name: {
+          es: "Transiciones Básicas",
+          en: "Basic Transitions"
+        },
+        html: `<div class="container">
+  <div class="box">Hover me!</div>
+</div>`,
+        targetCSS: `.container { display: flex; justify-content: center; align-items: center; height: 200px; background-color: #f0f0f0; }
+.box { width: 100px; height: 100px; background-color: #007acc; color: white; display: flex; align-items: center; justify-content: center; border-radius: 8px; cursor: pointer; transition: all 0.3s ease; }
+.box:hover { background-color: #ff6b6b; transform: scale(1.2); border-radius: 50%; }`,
+        instructions: {
+          es: "Crea una transición suave que cambie color, escala y border-radius al hacer hover",
+          en: "Create a smooth transition that changes color, scale and border-radius on hover"
+        },
+        theory: {
+          es: `<h3>🔄 Transiciones CSS</h3>
+          <p>Las transiciones permiten cambios suaves entre estados de CSS.</p>
+          <h4>Propiedades de transition:</h4>
+          <ul>
+            <li><strong>transition-property:</strong> Qué propiedades animar</li>
+            <li><strong>transition-duration:</strong> Duración de la transición</li>
+            <li><strong>transition-timing-function:</strong> Curva de velocidad</li>
+            <li><strong>transition-delay:</strong> Retraso antes de iniciar</li>
+          </ul>
+          <h4>Shorthand:</h4>
+          <pre>transition: property duration timing-function delay;</pre>
+          <h4>Funciones de tiempo:</h4>
+          <ul>
+            <li><strong>ease:</strong> Lento-rápido-lento</li>
+            <li><strong>linear:</strong> Velocidad constante</li>
+            <li><strong>ease-in:</strong> Acelera gradualmente</li>
+            <li><strong>ease-out:</strong> Desacelera gradualmente</li>
+          </ul>`,
+          en: `<h3>🔄 CSS Transitions</h3>
+          <p>Transitions allow smooth changes between CSS states.</p>
+          <h4>Transition properties:</h4>
+          <ul>
+            <li><strong>transition-property:</strong> Which properties to animate</li>
+            <li><strong>transition-duration:</strong> Transition duration</li>
+            <li><strong>transition-timing-function:</strong> Speed curve</li>
+            <li><strong>transition-delay:</strong> Delay before starting</li>
+          </ul>
+          <h4>Shorthand:</h4>
+          <pre>transition: property duration timing-function delay;</pre>
+          <h4>Timing functions:</h4>
+          <ul>
+            <li><strong>ease:</strong> Slow-fast-slow</li>
+            <li><strong>linear:</strong> Constant speed</li>
+            <li><strong>ease-in:</strong> Gradually accelerates</li>
+            <li><strong>ease-out:</strong> Gradually decelerates</li>
+          </ul>`
+        },
+        hint: {
+          es: "Usa transition: all 0.3s ease para animar todas las propiedades suavemente",
+          en: "Use transition: all 0.3s ease to animate all properties smoothly"
+        },
+        validation: (css) => css.includes('transition:') && css.includes(':hover') && css.includes('transform: scale') && css.includes('border-radius: 50%')
+      }
+    ]
+  }
+};
+
 const challenges = {
   principiante: [
       {
